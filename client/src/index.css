@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+  --le-bg: #f6f8fa;
+  --le-surface: #ffffff;
+  --le-border: #e2e8f0;
+  --le-text: #0f172a;
+  --le-muted: #475569;
+  --le-primary: #0f766e;
+  --le-primary-hover: #0d5e58;
+  --le-primary-soft: #f0fdfa;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+html.le-font-normal {
+  font-size: 16px;
+}
+
+html.le-font-large {
+  font-size: 18px;
+}
+
+html.le-font-xlarge {
+  font-size: 20px;
+}
+
+html.le-high-contrast {
+  --le-bg: #ffffff;
+  --le-surface: #ffffff;
+  --le-border: #0f172a;
+  --le-text: #000000;
+  --le-muted: #1e293b;
+  --le-primary: #064e3b;
+  --le-primary-hover: #022c22;
+}
+
+html.le-high-contrast body {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+html.le-high-contrast .border-slate-200,
+html.le-high-contrast .border-slate-100 {
+  border-color: #334155 !important;
+}
+
+html.le-reduced-motion *,
+html.le-reduced-motion *::before,
+html.le-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+body {
+  background-color: var(--le-bg);
+  color: var(--le-text);
+  min-height: 100vh;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Strong keyboard focus rings */
+:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: #0f766e;
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  border-radius: 0 0 0.5rem 0;
+}
+
+.skip-link:focus {
+  left: 0;
+}
