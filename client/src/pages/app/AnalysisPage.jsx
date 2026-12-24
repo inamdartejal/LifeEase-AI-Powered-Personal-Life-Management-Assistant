@@ -55,28 +55,43 @@ export const AnalysisPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
+      <div className="pb-5 border-b border-slate-200/90 space-y-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
+          Simplifier &amp; Translator
+        </p>
+        <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight">
           AI Document Analysis &amp; Translator
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-slate-600">
           Simplify complicated clauses into everyday English, Marathi (मराठी), or Hindi (हिन्दी).
         </p>
       </div>
 
       {/* Instant Paragraph Simplifier */}
-      <Card className="space-y-4">
-        <div className="flex items-center gap-2">
-          <div className="h-9 w-9 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
+      <div className="bg-[#fffefc] border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+        <div className="relative bg-teal-900 text-white px-6 py-4 flex items-center gap-3 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.05]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+              backgroundSize: '36px 36px',
+            }}
+          />
+          <div className="relative h-9 w-9 rounded-xl bg-amber-200/15 border border-amber-200/35 text-amber-200 flex items-center justify-center shrink-0">
             <Languages className="h-5 w-5" aria-hidden="true" />
           </div>
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">Instant Paragraph Simplifier</h2>
-            <p className="text-xs text-slate-500">
+          <div className="relative">
+            <h2 className="font-editorial text-xl font-semibold text-white leading-tight">
+              Instant Paragraph Simplifier
+            </h2>
+            <p className="text-xs text-teal-100/80">
               Paste any difficult sentence from a notice, agreement, or policy.
             </p>
           </div>
         </div>
+        <div className="p-6 space-y-4">
 
         <form onSubmit={handleExplain} className="space-y-4">
           <textarea
@@ -119,7 +134,7 @@ export const AnalysisPage = () => {
         </form>
 
         {result && (
-          <div className="rounded-xl bg-teal-50 border border-teal-200 p-5 space-y-3">
+          <div className="rounded-xl bg-teal-50/85 border border-teal-200 border-l-4 border-l-teal-700 p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-teal-800">
                 Simple Explanation ({language})
@@ -153,13 +168,14 @@ export const AnalysisPage = () => {
             )}
           </div>
         )}
-      </Card>
+        </div>
+      </div>
 
       {/* Analyzed Documents Queue */}
-      <Card className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-slate-900">Your Uploaded Document Analyses</h2>
-          <Link to="/app/documents" className="text-xs font-medium text-teal-700 hover:underline">
+      <Card padding="p-6" className="space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h2 className="font-editorial text-xl font-semibold text-slate-900">Your Uploaded Document Analyses</h2>
+          <Link to="/app/documents" className="text-xs font-semibold text-teal-700 hover:underline">
             Upload new
           </Link>
         </div>

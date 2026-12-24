@@ -3,7 +3,8 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { KeyRound, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
-import { Button, Card, Input } from '../../components/ui';
+import { Button, Input } from '../../components/ui';
+import { AuthShell } from '../../components/AuthShell';
 
 export const ResetPasswordPage = () => {
   const { token } = useParams();
@@ -39,15 +40,13 @@ export const ResetPasswordPage = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12">
-      <Card padding="p-8" className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-1.5">
-          <h1 className="text-2xl font-bold text-slate-900">Set a new password</h1>
-          <p className="text-sm text-slate-600">Choose a strong password for your LifeEase account.</p>
-        </div>
-
+    <AuthShell
+      title="Set a new password"
+      subtitle="Choose a strong password for your LifeEase account."
+    >
+      <div className="space-y-6">
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-800" role="alert">
+          <div className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-sm text-rose-800" role="alert">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -77,10 +76,10 @@ export const ResetPasswordPage = () => {
           </Button>
         </form>
 
-        <Link to="/login" className="block text-center text-sm text-slate-600 hover:text-teal-700">
+        <Link to="/login" className="block text-center text-sm text-slate-600 hover:text-teal-700 pt-2 border-t border-slate-200/80">
           Back to log in
         </Link>
-      </Card>
-    </div>
+      </div>
+    </AuthShell>
   );
 };

@@ -95,19 +95,59 @@ export const ProfilePage = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Profile &amp; Settings</h1>
-        <p className="text-sm text-slate-600 mt-1">
+    <div className="space-y-6">
+      <div className="pb-5 border-b border-slate-200/90 space-y-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
+          Account &amp; Accessibility
+        </p>
+        <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight">
+          Profile &amp; Settings
+        </h1>
+        <p className="text-sm text-slate-600">
           Personalize your language, explanation style, notifications, and accessibility experience.
         </p>
       </div>
 
+      {/* Signature Forest-Teal User Dossier Strip */}
+      <div className="relative rounded-2xl bg-teal-900 text-white p-6 shadow-md ring-1 ring-teal-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.045]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+            backgroundSize: '36px 36px',
+          }}
+        />
+        <div className="relative flex items-center gap-4 min-w-0">
+          <div
+            aria-hidden="true"
+            className="h-14 w-14 rounded-2xl bg-amber-200/20 border border-amber-200/40 text-amber-200 font-editorial font-semibold text-2xl flex items-center justify-center shrink-0"
+          >
+            {(user?.name || 'U').trim().charAt(0).toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <p className="font-editorial text-2xl font-semibold text-white truncate">{user?.name}</p>
+            <p className="text-xs text-teal-200/85 truncate">{user?.email}</p>
+          </div>
+        </div>
+        <div className="relative flex flex-wrap gap-2 text-xs">
+          <span className="px-3 py-1 rounded-full bg-teal-950/50 border border-teal-700/60 text-amber-200 font-medium capitalize">
+            {user?.preferredLanguage || 'english'}
+          </span>
+          <span className="px-3 py-1 rounded-full bg-teal-950/50 border border-teal-700/60 text-teal-100 font-medium capitalize">
+            {user?.explanationStyle || 'simple'} style
+          </span>
+        </div>
+      </div>
+
       <form onSubmit={handleSaveProfile} className="space-y-6">
-        <Card className="space-y-4">
-          <div className="flex items-center gap-2 font-semibold text-slate-900">
+        <Card padding="p-6" className="space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
             <User className="h-5 w-5 text-teal-700" aria-hidden="true" />
-            Personal Details &amp; AI Preferences
+            <h2 className="font-editorial text-xl font-semibold text-slate-900">
+              Personal Details &amp; AI Preferences
+            </h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <Input
@@ -153,10 +193,12 @@ export const ProfilePage = () => {
           </div>
         </Card>
 
-        <Card className="space-y-4">
-          <div className="flex items-center gap-2 font-semibold text-slate-900">
+        <Card padding="p-6" className="space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
             <Accessibility className="h-5 w-5 text-teal-700" aria-hidden="true" />
-            Accessibility &amp; Reading Preferences
+            <h2 className="font-editorial text-xl font-semibold text-slate-900">
+              Accessibility &amp; Reading Preferences
+            </h2>
           </div>
           <div>
             <span className="block text-sm font-medium text-slate-800 mb-2">Text size</span>
@@ -205,10 +247,12 @@ export const ProfilePage = () => {
           </div>
         </Card>
 
-        <Card className="space-y-4">
-          <div className="flex items-center gap-2 font-semibold text-slate-900">
+        <Card padding="p-6" className="space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
             <Bell className="h-5 w-5 text-teal-700" aria-hidden="true" />
-            Notification Preferences
+            <h2 className="font-editorial text-xl font-semibold text-slate-900">
+              Notification Preferences
+            </h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             {[
@@ -244,10 +288,12 @@ export const ProfilePage = () => {
       </form>
 
       {/* Change Password */}
-      <Card className="space-y-4">
-        <div className="flex items-center gap-2 font-semibold text-slate-900">
+      <Card padding="p-6" className="space-y-4">
+        <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
           <KeyRound className="h-5 w-5 text-teal-700" aria-hidden="true" />
-          Change Password
+          <h2 className="font-editorial text-xl font-semibold text-slate-900">
+            Change Password
+          </h2>
         </div>
         <form onSubmit={handlePasswordChange} className="grid sm:grid-cols-3 gap-4 items-end">
           <Input

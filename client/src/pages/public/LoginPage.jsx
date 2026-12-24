@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { LogIn, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { Button, Card, Input } from '../../components/ui';
+import { Button, Input } from '../../components/ui';
+import { AuthShell } from '../../components/AuthShell';
 
 export const LoginPage = () => {
   const { login } = useAuth();
@@ -31,15 +32,13 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12">
-      <Card padding="p-8" className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-1.5">
-          <h1 className="text-2xl font-bold text-slate-900">Log in to LifeEase</h1>
-          <p className="text-sm text-slate-600">Access your private document vault and AI assistant.</p>
-        </div>
-
+    <AuthShell
+      title="Log in to LifeEase"
+      subtitle="Access your private document vault and AI assistant."
+    >
+      <div className="space-y-6">
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-800" role="alert">
+          <div className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-sm text-rose-800" role="alert">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
           </div>
@@ -77,13 +76,13 @@ export const LoginPage = () => {
           </Button>
         </form>
 
-        <p className="text-center text-sm text-slate-600">
+        <p className="text-center text-sm text-slate-600 pt-2 border-t border-slate-200/80">
           New to LifeEase?{' '}
           <Link to="/register" className="font-semibold text-teal-700 hover:underline">
             Create an account
           </Link>
         </p>
-      </Card>
-    </div>
+      </div>
+    </AuthShell>
   );
 };

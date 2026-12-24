@@ -65,10 +65,15 @@ export const NotificationsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Notifications &amp; Activity</h1>
-          <p className="text-sm text-slate-600 mt-1">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-200/90">
+        <div className="space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
+            Inbox &amp; Log
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight">
+            Notifications &amp; Activity
+          </h1>
+          <p className="text-sm text-slate-600">
             {unreadCount} unread alert{unreadCount === 1 ? '' : 's'} across reminders, documents, and tasks.
           </p>
         </div>
@@ -81,12 +86,14 @@ export const NotificationsPage = () => {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-2">
+        <div className="inline-flex gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
           <button
             type="button"
             onClick={() => setTab('notifications')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium cursor-pointer ${
-              tab === 'notifications' ? 'bg-teal-700 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+              tab === 'notifications'
+                ? 'bg-[#fffefc] text-teal-900 shadow-xs border border-slate-200/90'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Notifications
@@ -94,8 +101,10 @@ export const NotificationsPage = () => {
           <button
             type="button"
             onClick={() => setTab('history')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium cursor-pointer ${
-              tab === 'history' ? 'bg-teal-700 text-white' : 'bg-white border border-slate-200 text-slate-700'
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+              tab === 'history'
+                ? 'bg-[#fffefc] text-teal-900 shadow-xs border border-slate-200/90'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Activity History
@@ -137,7 +146,7 @@ export const NotificationsPage = () => {
               <Card
                 key={n._id}
                 padding="p-4"
-                className={n.read ? '' : 'bg-teal-50/40 border-teal-200'}
+                className={n.read ? '' : 'bg-teal-50/45 border-teal-200 border-l-[3px] border-l-teal-700'}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1 min-w-0">

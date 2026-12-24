@@ -11,11 +11,11 @@ export const Button = ({
   ...props
 }) => {
   const variants = {
-    primary: 'bg-teal-700 text-white hover:bg-teal-800 border border-transparent shadow-xs',
-    secondary: 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50',
-    subtle: 'bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100',
-    danger: 'bg-rose-700 text-white hover:bg-rose-800 border border-transparent',
-    ghost: 'bg-transparent text-slate-700 hover:bg-slate-100 border border-transparent',
+    primary: 'bg-teal-700 text-white hover:bg-teal-800 active:bg-teal-900 border border-teal-800/30 shadow-xs',
+    secondary: 'bg-[#fffefc] text-slate-800 border border-slate-300 hover:bg-slate-100/80 shadow-xs',
+    subtle: 'bg-teal-50 text-teal-800 border border-teal-200/90 hover:bg-teal-100/80',
+    danger: 'bg-rose-700 text-white hover:bg-rose-800 border border-rose-800/30 shadow-xs',
+    ghost: 'bg-transparent text-slate-700 hover:bg-slate-100/90 hover:text-slate-900 border border-transparent',
   };
 
   const sizes = {
@@ -39,7 +39,7 @@ export const Button = ({
 
 export const Card = ({ children, className = '', padding = 'p-5', ...props }) => (
   <div
-    className={`bg-white border border-slate-200 rounded-xl shadow-xs ${padding} ${className}`}
+    className={`bg-[#fffefc] border border-slate-200/90 rounded-2xl shadow-xs ${padding} ${className}`}
     {...props}
   >
     {children}
@@ -48,12 +48,12 @@ export const Card = ({ children, className = '', padding = 'p-5', ...props }) =>
 
 export const Badge = ({ children, tone = 'neutral', className = '' }) => {
   const tones = {
-    neutral: 'bg-slate-100 text-slate-700 border-slate-200',
-    teal: 'bg-teal-50 text-teal-800 border-teal-200',
-    success: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    warning: 'bg-amber-50 text-amber-800 border-amber-200',
-    danger: 'bg-rose-50 text-rose-800 border-rose-200',
-    indigo: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+    neutral: 'bg-slate-100/90 text-slate-700 border-slate-200',
+    teal: 'bg-teal-50 text-teal-800 border-teal-200/90',
+    success: 'bg-emerald-50 text-emerald-800 border-emerald-200/90',
+    warning: 'bg-amber-50 text-amber-800 border-amber-200/90',
+    danger: 'bg-rose-50 text-rose-800 border-rose-200/90',
+    indigo: 'bg-indigo-50 text-indigo-800 border-indigo-200/90',
   };
   return (
     <span
@@ -72,14 +72,14 @@ export const Spinner = ({ label = 'Loading...' }) => (
 );
 
 export const EmptyState = ({ icon: Icon, title, description, action }) => (
-  <div className="flex flex-col items-center justify-center text-center py-12 px-6 bg-white border border-dashed border-slate-300 rounded-xl">
+  <div className="flex flex-col items-center justify-center text-center py-12 px-6 bg-[#fffefc] border border-dashed border-slate-300 rounded-2xl">
     {Icon && (
-      <div className="h-12 w-12 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center mb-4">
+      <div className="h-12 w-12 rounded-2xl bg-teal-50 border border-teal-100 text-teal-700 flex items-center justify-center mb-4">
         <Icon className="h-6 w-6" aria-hidden="true" />
       </div>
     )}
     <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-    {description && <p className="text-sm text-slate-600 mt-1 max-w-md">{description}</p>}
+    {description && <p className="text-sm text-slate-600 mt-1 max-w-md leading-relaxed">{description}</p>}
     {action && <div className="mt-5">{action}</div>}
   </div>
 );
@@ -93,7 +93,7 @@ export const Input = ({ label, id, error, helper, className = '', ...props }) =>
     )}
     <input
       id={id}
-      className={`w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none ${
+      className={`w-full rounded-lg border bg-[#fffefc] px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none ${
         error ? 'border-rose-500' : 'border-slate-300'
       } ${className}`}
       {...props}
@@ -116,7 +116,7 @@ export const Select = ({ label, id, error, children, className = '', ...props })
     )}
     <select
       id={id}
-      className={`w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none ${
+      className={`w-full rounded-lg border bg-[#fffefc] px-3.5 py-2 text-sm text-slate-900 transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 focus:outline-none ${
         error ? 'border-rose-500' : 'border-slate-300'
       } ${className}`}
       {...props}

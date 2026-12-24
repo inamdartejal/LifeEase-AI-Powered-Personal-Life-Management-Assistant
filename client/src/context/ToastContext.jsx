@@ -36,10 +36,10 @@ export const ToastProvider = ({ children }) => {
         {toasts.map((toast) => {
           const styles =
             toast.type === 'success'
-              ? 'bg-emerald-900 text-white border-emerald-700'
+              ? 'bg-emerald-900 text-white border-emerald-700/70'
               : toast.type === 'error'
-                ? 'bg-rose-900 text-white border-rose-700'
-                : 'bg-slate-900 text-white border-slate-700';
+                ? 'bg-rose-900 text-white border-rose-700/70'
+                : 'bg-slate-900 text-slate-50 border-slate-700';
           const Icon =
             toast.type === 'success'
               ? CheckCircle2

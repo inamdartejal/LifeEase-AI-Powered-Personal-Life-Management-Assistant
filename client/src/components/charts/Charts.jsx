@@ -4,8 +4,17 @@ export const CategoryDonutChart = ({ data = [] }) => {
   const total = data.reduce((sum, d) => sum + d.count, 0);
   if (total === 0) {
     return (
-      <div className="flex items-center justify-center h-44 text-sm text-slate-500">
-        Upload documents to see category distribution.
+      <div className="flex flex-col items-center justify-center py-8 px-4 text-center rounded-xl bg-slate-50/75 border border-dashed border-slate-300/90">
+        <div
+          aria-hidden="true"
+          className="h-16 w-16 rounded-full border-[6px] border-slate-200 border-t-teal-700/60 flex items-center justify-center mb-3"
+        >
+          <span className="font-editorial text-xl font-semibold text-slate-400">0</span>
+        </div>
+        <p className="text-sm font-medium text-slate-700">No categories yet</p>
+        <p className="text-xs text-slate-500 mt-0.5 max-w-[220px]">
+          Upload documents to see category distribution.
+        </p>
       </div>
     );
   }
@@ -31,7 +40,7 @@ export const CategoryDonutChart = ({ data = [] }) => {
             cy={size / 2}
             r={radius}
             fill="transparent"
-            stroke="#f1f5f9"
+            stroke="#eee8dc"
             strokeWidth={strokeWidth}
           />
           {data.map((item) => {
@@ -39,7 +48,7 @@ export const CategoryDonutChart = ({ data = [] }) => {
             const dashLength = fraction * circumference;
             const dashOffset = -accumulated * circumference;
             accumulated += fraction;
-            const color = CATEGORY_COLORS[item.category]?.hex || '#475569';
+            const color = CATEGORY_COLORS[item.category]?.hex || '#6d6357';
             return (
               <circle
                 key={item.category}
@@ -59,14 +68,14 @@ export const CategoryDonutChart = ({ data = [] }) => {
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-2xl font-bold text-slate-900">{total}</span>
-          <span className="text-xs text-slate-500">Docs</span>
+          <span className="font-editorial text-3xl font-semibold text-slate-900 tabular-nums leading-none">{total}</span>
+          <span className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mt-1">Docs</span>
         </div>
       </div>
 
-      <ul className="w-full space-y-2 text-sm">
+      <ul className="w-full space-y-2.5 text-sm">
         {data.map((item) => {
-          const color = CATEGORY_COLORS[item.category]?.hex || '#475569';
+          const color = CATEGORY_COLORS[item.category]?.hex || '#6d6357';
           const pct = Math.round((item.count / total) * 100);
           return (
             <li key={item.category} className="flex items-center justify-between gap-2">
@@ -108,7 +117,7 @@ export const ProgressBar = ({ completed = 0, total = 0, label = 'Completion prog
         aria-label={label}
       >
         <div
-          className="h-full bg-teal-700 rounded-full transition-all duration-300"
+          className="h-full bg-gradient-to-r from-teal-800 to-teal-600 rounded-full transition-all duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>

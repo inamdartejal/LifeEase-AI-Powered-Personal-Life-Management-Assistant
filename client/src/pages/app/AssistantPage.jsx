@@ -107,11 +107,16 @@ export const AssistantPage = () => {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">AI Document Assistant</h1>
-          <p className="text-sm text-slate-600 mt-1">
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-slate-200/90">
+        <div className="space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
+            Grounded Q&amp;A
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight">
+            AI Document Assistant
+          </h1>
+          <p className="text-sm text-slate-600">
             Ask questions strictly grounded in your uploaded documents with page citations.
           </p>
         </div>
@@ -197,7 +202,25 @@ export const AssistantPage = () => {
         </Card>
 
         {/* Chat Area */}
-        <Card padding="p-0" className="lg:col-span-9 flex flex-col min-h-[540px] max-h-[72vh]">
+        <Card padding="p-0" className="lg:col-span-9 flex flex-col min-h-[540px] max-h-[72vh] overflow-hidden">
+          <div className="relative bg-teal-900 text-white px-5 py-3 flex items-center justify-between gap-2 shrink-0 overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-[0.05]"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+                backgroundSize: '36px 36px',
+              }}
+            />
+            <div className="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-amber-200">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Private RAG Session</span>
+            </div>
+            <span className="relative text-[11px] text-teal-100/80">
+              {selectedDocIds.length === 0 ? 'All documents in scope' : `${selectedDocIds.length} scoped`}
+            </span>
+          </div>
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
             {loading ? (
               <div className="flex items-center justify-center h-64 text-slate-500 text-sm">
@@ -235,19 +258,24 @@ export const AssistantPage = () => {
               messages.map((msg) => (
                 <div
                   key={msg._id}
-                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  className={msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
                 >
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed space-y-2.5 ${
-                      msg.role === 'user'
-                        ? 'bg-teal-700 text-white'
-                        : 'bg-slate-50 border border-slate-200 text-slate-900'
-                    }`}
-                  >
-                    <p className="whitespace-pre-line">{msg.content}</p>
+                  {msg.role === 'user' ? (
+                    <div className="max-w-[82%] rounded-2xl rounded-tr-sm bg-teal-700 text-white px-4 py-3 text-sm leading-relaxed shadow-xs">
+                      <p className="whitespace-pre-line">{msg.content}</p>
+                    </div>
+                  ) : (
+                    <div className="w-full max-w-3xl bg-slate-50/75 border border-slate-200/80 border-l-[3px] border-l-teal-700 rounded-r-2xl rounded-l-sm px-5 py-4 text-sm text-slate-900 leading-relaxed space-y-3">
+                      <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-teal-800">
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>LifeEase Assistant</span>
+                      </div>
 
-                    {msg.role === 'assistant' && (
-                      <div className="space-y-2 pt-1">
+                      <p className="whitespace-pre-line text-[0.94rem] text-slate-800 leading-relaxed">
+                        {msg.content}
+                      </p>
+
+                      <div className="space-y-2.5 pt-1">
                         <div className="flex flex-wrap items-center gap-2">
                           {msg.notFoundInDocuments && (
                             <Badge tone="warning">Not found in your documents</Badge>
@@ -269,28 +297,28 @@ export const AssistantPage = () => {
                         </div>
 
                         {msg.sources?.length > 0 && (
-                          <div className="pt-2 border-t border-slate-200 space-y-1.5">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                              Sources
+                          <div className="pt-2.5 border-t border-dashed border-slate-300/80 space-y-1.5">
+                            <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+                              Sources &amp; Footnotes
                             </p>
                             <div className="flex flex-wrap gap-1.5">
                               {msg.sources.map((src, i) => (
                                 <Link
                                   key={`${src.documentId}-${i}`}
                                   to={`/app/documents/${src.documentId}`}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs text-teal-800 hover:border-teal-400"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#fffefc] border border-slate-200 text-xs text-teal-800 hover:border-teal-400 transition-colors"
                                 >
                                   <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
                                   <span className="truncate max-w-[180px]">{src.documentName}</span>
-                                  <span className="text-slate-500">p.{src.pageNumber || 1}</span>
+                                  <span className="text-slate-500 tabular-nums">p.{src.pageNumber || 1}</span>
                                 </Link>
                               ))}
                             </div>
                           </div>
                         )}
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               ))
             )}

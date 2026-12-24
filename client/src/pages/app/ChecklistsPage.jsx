@@ -123,10 +123,15 @@ export const ChecklistsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Action Checklists</h1>
-          <p className="text-sm text-slate-600 mt-1">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-200/90">
+        <div className="space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
+            Action Plan
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight">
+            Action Checklists
+          </h1>
+          <p className="text-sm text-slate-600">
             Track required paperwork, application steps, and document follow-ups.
           </p>
         </div>
@@ -137,18 +142,20 @@ export const ChecklistsPage = () => {
       </div>
 
       {/* Summary Bar */}
-      <Card className="space-y-4">
+      <div className="bg-[#fffefc] border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+        <div className="h-1 w-full bg-gradient-to-r from-teal-800 via-teal-600 to-amber-600" aria-hidden="true" />
+        <div className="p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-2">
+          <div className="inline-flex gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
             {['all', 'pending', 'completed'].map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-medium capitalize cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-medium capitalize transition-colors cursor-pointer ${
                   statusFilter === st
-                    ? 'bg-teal-700 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    ? 'bg-[#fffefc] text-teal-900 shadow-xs border border-slate-200/90'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {st}
@@ -160,7 +167,8 @@ export const ChecklistsPage = () => {
           </p>
         </div>
         <ProgressBar completed={stats.completed} total={stats.total} label="Overall checklist progress" />
-      </Card>
+        </div>
+      </div>
 
       {loading ? (
         <Spinner label="Loading checklists..." />
@@ -181,9 +189,9 @@ export const ChecklistsPage = () => {
           {Object.entries(grouped).map(([groupName, groupTasks]) => {
             const done = groupTasks.filter((t) => t.completed).length;
             return (
-              <Card key={groupName} className="space-y-3">
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                  <h2 className="text-base font-semibold text-slate-900">{groupName}</h2>
+              <Card key={groupName} padding="p-6" className="space-y-3">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <h2 className="font-editorial text-xl font-semibold text-slate-900">{groupName}</h2>
                   <span className="text-xs font-medium text-slate-500 tabular-nums">
                     {done}/{groupTasks.length} done
                   </span>

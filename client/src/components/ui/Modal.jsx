@@ -24,19 +24,19 @@ export const Modal = ({ open, onClose, title, children, maxWidth = 'max-w-lg' })
         if (e.target === e.currentTarget) onClose?.();
       }}
     >
-      <div className={`w-full ${maxWidth} bg-white rounded-2xl shadow-xl border border-slate-200 max-h-[90vh] flex flex-col`}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
-          <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      <div className={`w-full ${maxWidth} bg-[#fffefc] rounded-2xl shadow-xl border border-slate-200 max-h-[90vh] flex flex-col`}>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50/70 rounded-t-2xl">
+          <h2 className="font-editorial text-xl font-semibold text-slate-900">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/60 hover:text-slate-800 transition-colors"
             aria-label="Close dialog"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="p-5 overflow-y-auto">{children}</div>
+        <div className="p-6 overflow-y-auto">{children}</div>
       </div>
     </div>
   );

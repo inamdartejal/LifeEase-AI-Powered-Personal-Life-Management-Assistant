@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, CheckCircle2, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
-import { Button, Card, Input } from '../../components/ui';
+import { Button, Input } from '../../components/ui';
+import { AuthShell } from '../../components/AuthShell';
 
 export const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -26,17 +27,13 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12">
-      <Card padding="p-8" className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-1.5">
-          <h1 className="text-2xl font-bold text-slate-900">Forgot your password?</h1>
-          <p className="text-sm text-slate-600">
-            Enter your account email and we will generate a secure reset link.
-          </p>
-        </div>
-
+    <AuthShell
+      title="Forgot your password?"
+      subtitle="Enter your account email and we will generate a secure reset link."
+    >
+      <div className="space-y-6">
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-rose-50 border border-rose-200 p-3 text-sm text-rose-800" role="alert">
+          <div className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-sm text-rose-800" role="alert">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -84,7 +81,7 @@ export const ForgotPasswordPage = () => {
             </Link>
           </form>
         )}
-      </Card>
-    </div>
+      </div>
+    </AuthShell>
   );
 };

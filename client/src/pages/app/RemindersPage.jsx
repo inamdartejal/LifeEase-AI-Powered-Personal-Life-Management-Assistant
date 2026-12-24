@@ -154,10 +154,15 @@ export const RemindersPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Reminders &amp; Deadlines</h1>
-          <p className="text-sm text-slate-600 mt-1">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-200/90">
+        <div className="space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
+            Deadline Tracker
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight">
+            Reminders &amp; Deadlines
+          </h1>
+          <p className="text-sm text-slate-600">
             Track upcoming renewals, due dates, recurring bills, and expired documents.
           </p>
         </div>
@@ -174,7 +179,7 @@ export const RemindersPage = () => {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
         {[
           { key: 'all', label: `All (${counts.total || 0})` },
           { key: 'upcoming', label: `Upcoming (${counts.upcoming || 0})` },
@@ -186,10 +191,10 @@ export const RemindersPage = () => {
             key={tab.key}
             type="button"
             onClick={() => setFilter(tab.key)}
-            className={`px-3.5 py-1.5 rounded-lg text-sm font-medium cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
               filter === tab.key
-                ? 'bg-teal-700 text-white'
-                : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                ? 'bg-[#fffefc] text-teal-900 shadow-xs border border-slate-200/90'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {tab.label}
