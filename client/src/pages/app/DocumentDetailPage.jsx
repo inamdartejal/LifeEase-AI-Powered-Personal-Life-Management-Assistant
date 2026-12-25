@@ -650,13 +650,13 @@ export const DocumentDetailPage = () => {
                   Detailed Explanation {targetLang !== 'english' ? `(${targetLang === 'marathi' ? 'मराठी' : 'हिन्दी'})` : ''}
                 </h2>
                 {(targetLang === 'english'
-                  ? doc.summary?.detailed || currentTranslation?.explanation
-                  : currentTranslation?.explanation) && (
+                  ? currentTranslation?.explanation || doc.summary?.detailed || doc.summary?.short
+                  : currentTranslation?.explanation || currentTranslation?.summary) && (
                   <ReadAloudButton
                     text={
                       targetLang === 'english'
-                        ? doc.summary?.detailed || currentTranslation?.explanation
-                        : currentTranslation?.explanation
+                        ? currentTranslation?.explanation || doc.summary?.detailed || doc.summary?.short
+                        : currentTranslation?.explanation || currentTranslation?.summary
                     }
                     language={targetLang}
                     speech={speech}
@@ -666,7 +666,7 @@ export const DocumentDetailPage = () => {
               </div>
               <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
                 {targetLang === 'english'
-                  ? doc.summary?.detailed || doc.summary?.short || 'No detailed explanation yet.'
+                  ? currentTranslation?.explanation || doc.summary?.detailed || doc.summary?.short || 'No detailed explanation yet.'
                   : hasSelectedTranslation
                     ? currentTranslation?.explanation || currentTranslation?.summary
                     : `Click "Generate Explanation" below to view and listen in ${
@@ -711,21 +711,23 @@ export const DocumentDetailPage = () => {
               </Button>
             </div>
 
-            {currentTranslation?.summary && (
+            {(currentTranslation?.summary || currentTranslation?.explanation || currentTranslation?.keyPoints?.length > 0) && (
               <div className="rounded-xl bg-teal-50 border border-teal-200 p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wide text-teal-800">
                     {targetLang} explanation
                   </span>
                   <ReadAloudButton
-                    text={`${currentTranslation.summary}. ${currentTranslation.explanation}`}
+                    text={[currentTranslation.summary, currentTranslation.explanation].filter(Boolean).join('. ')}
                     language={targetLang}
                     speech={speech}
                   />
                 </div>
-                <p className="text-base font-medium text-teal-950 leading-relaxed">
-                  {currentTranslation.summary}
-                </p>
+                {currentTranslation.summary && (
+                  <p className="text-base font-medium text-teal-950 leading-relaxed">
+                    {currentTranslation.summary}
+                  </p>
+                )}
                 {currentTranslation.explanation && (
                   <p className="text-sm text-teal-900 leading-relaxed whitespace-pre-line">
                     {currentTranslation.explanation}

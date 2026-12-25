@@ -132,7 +132,9 @@ const listDocuments = async (req, res, next) => {
     if (fileType === 'pdf') {
       filter.mimeType = 'application/pdf';
     } else if (fileType === 'image') {
-      filter.mimeType = { $in: ['image/jpeg', 'image/jpg', 'image/png'] };
+      filter.mimeType = {
+        $in: ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'],
+      };
     }
 
     if (['uploaded', 'processing', 'needs_review', 'completed', 'failed'].includes(status)) {
@@ -563,7 +565,13 @@ const translateDocument = async (req, res, next) => {
     }
     const structuredFacts = factLines.join('\n');
 
-    if (!doc.extractedText && !doc.summary?.detailed && !doc.summary?.simple && !doc.extractedFields?.length) {
+    if (
+      !doc.extractedText &&
+      !doc.summary?.detailed &&
+      !doc.summary?.simple &&
+      !doc.summary?.short &&
+      !doc.extractedFields?.length
+    ) {
       return res.status(400).json({
         success: false,
         message: 'No text is available yet for this document. Click Refresh Summary first.',
@@ -572,7 +580,7 @@ const translateDocument = async (req, res, next) => {
 
     const result = await simplifyAndTranslateWithGemini({
       fullText: doc.extractedText,
-      summaryText: doc.summary?.detailed || doc.summary?.simple || '',
+      summaryText: doc.summary?.detailed || doc.summary?.simple || doc.summary?.short || '',
       structuredFacts,
       targetLanguage,
       style,

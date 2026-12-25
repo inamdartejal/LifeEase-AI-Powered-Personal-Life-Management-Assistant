@@ -7,6 +7,7 @@ const { extractDocumentText } = require('./extractionService');
 const {
   analyzeDocumentWithGemini,
   analyzeDocumentFileWithGemini,
+  simplifyAndTranslateWithGemini,
 } = require('./geminiService');
 const { indexDocumentChunks } = require('./ragService');
 const { parseDateSafe } = require('../utils/dates');
@@ -172,6 +173,7 @@ const processDocumentPipeline = async ({ documentId, user, isReanalysis = false 
 
     // For images when Gemini is configured, skip slow/noisy Tesseract OCR and read
     // directly with Gemini Vision so rotated, shadowed, or multilingual phone scans work accurately!
+    let extractErrorMsg = '';
     if (!isImage || !env.isGeminiConfigured) {
       try {
         extraction = await extractDocumentText({
@@ -179,7 +181,8 @@ const processDocumentPipeline = async ({ documentId, user, isReanalysis = false 
           mimeType: doc.mimeType,
         });
       } catch (extractErr) {
-        console.warn('[Pipeline] Text extraction error (falling back to visual reading):', extractErr.message);
+        extractErrorMsg = extractErr.message || 'Text extraction failed';
+        console.warn('[Pipeline] Text extraction error (falling back to visual reading):', extractErrorMsg);
       }
     }
 
@@ -252,6 +255,33 @@ const processDocumentPipeline = async ({ documentId, user, isReanalysis = false 
         doc.processingStatus = 'needs_review';
         doc.verificationStatus = 'pending';
         doc.processingStage = 'Summary ready — please review details';
+
+        // Auto-populate preferred non-English translation slot so Marathi/Hindi users
+        // immediately see translated summaries on upload without needing an extra click.
+        if (
+          user.preferredLanguage === 'marathi' ||
+          user.preferredLanguage === 'hindi'
+        ) {
+          try {
+            const tr = await simplifyAndTranslateWithGemini({
+              fullText: doc.extractedText,
+              summaryText: doc.summary?.detailed || doc.summary?.simple || doc.summary?.short || '',
+              targetLanguage: user.preferredLanguage,
+              style: user.explanationStyle || 'simple',
+            });
+            const slot = user.preferredLanguage === 'marathi' ? 'marathi' : 'hindi';
+            doc.translations[slot] = {
+              summary: String(tr?.summary || '').trim().slice(0, 4000),
+              explanation: String(tr?.explanation || '').trim().slice(0, 8000),
+              keyPoints: Array.isArray(tr?.keyPoints)
+                ? tr.keyPoints.map((p) => String(p).trim().slice(0, 500)).filter(Boolean).slice(0, 10)
+                : [],
+              generatedAt: new Date(),
+            };
+          } catch (trErr) {
+            console.warn('[Pipeline] Auto-translation skipped:', trErr.message);
+          }
+        }
       } catch (aiErr) {
         console.error('[Pipeline] Gemini analysis error:', aiErr.message);
         doc.processingError = `We could not finish summarizing right now: ${aiErr.message}`;
@@ -262,6 +292,9 @@ const processDocumentPipeline = async ({ documentId, user, isReanalysis = false 
         doc.processingStage = 'Ready — tap Refresh Summary to retry';
       }
     } else {
+      if (extractErrorMsg) {
+        doc.processingError = `Could not extract text automatically: ${extractErrorMsg}`;
+      }
       doc.uncertaintyNotes = [
         'AI summary service is not configured yet on the server.',
       ];

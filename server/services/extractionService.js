@@ -35,7 +35,7 @@ const extractPdfPages = async (buffer) => {
     },
   };
 
-  const data = await pdfParse(buffer, options);
+  const data = await pdfParse(new Uint8Array(buffer), options);
   const sortedPages = pages.sort((a, b) => a.pageNumber - b.pageNumber);
 
   // Fallback if custom pagerender didn't populate
