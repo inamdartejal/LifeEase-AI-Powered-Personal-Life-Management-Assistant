@@ -1,88 +1,168 @@
 import { Link } from 'react-router-dom';
 import {
   UserCheck,
-  FolderKanban,
-  BrainCircuit,
+  FolderOpen,
+  FileSearch,
   Languages,
   MessageSquareText,
   ListChecks,
   BellRing,
-  Accessibility,
+  Volume2,
   LayoutDashboard,
   ArrowRight,
+  CheckCircle2,
 } from 'lucide-react';
 import { Button } from '../../components/ui';
 
-const MODULES = [
-  { num: '01', icon: UserCheck, title: 'Accounts & Preferences', desc: 'Secure JWT login, password reset, preferred language (English/Marathi/Hindi), explanation style, and accessibility settings.' },
-  { num: '02', icon: FolderKanban, title: 'Smart Document Vault', desc: 'Private PDF, JPG, and PNG upload with AI categorization across 7 categories, search, type filtering, metadata editing, and preview.' },
-  { num: '03', icon: BrainCircuit, title: 'AI Extraction & Verification', desc: 'PDF parsing + Tesseract.js OCR + Gemini structured JSON extraction for fields, dates, amounts, names, and human verification.' },
-  { num: '04', icon: Languages, title: 'Simplifier & Translator', desc: 'Plain-language summaries, jargon glossary, Marathi/Hindi translation, and an instant paragraph simplifier.' },
-  { num: '05', icon: MessageSquareText, title: 'RAG AI Document Assistant', desc: 'Ask questions strictly grounded in your uploaded documents with page citations, document scoping, and comparison support.' },
-  { num: '06', icon: ListChecks, title: 'Action Checklists', desc: 'Automatically turn document obligations and required paperwork into interactive, trackable checklists.' },
-  { num: '07', icon: BellRing, title: 'Smart Deadline Reminders', desc: 'Scheduled node-cron reminders with customizable intervals (30d, 7d, 1d), recurring rollovers, duplicate prevention, and SMTP email.' },
-  { num: '08', icon: Accessibility, title: 'Voice & Accessibility', desc: 'Web Speech voice input and text-to-speech playback, adjustable font sizes, high contrast mode, and keyboard-friendly controls.' },
-  { num: '09', icon: LayoutDashboard, title: 'Personal Dashboard', desc: 'Live category distribution charts, expiry alerts, pending verification prompts, activity history, and unread notifications.' },
+const FEATURES = [
+  {
+    icon: FolderOpen,
+    title: 'Safe Document Storage',
+    desc: 'Keep all your bills, certificates, policies, and IDs neatly sorted into folders — only you can open them.',
+    tag: 'Private',
+    tone: 'bg-teal-50 border-teal-200 text-teal-700',
+    sample: 'PDF • JPG • PNG',
+  },
+  {
+    icon: FileSearch,
+    title: 'Instant Summary',
+    desc: 'Upload any paper or photo and immediately see a clear description, key names, numbers, and dates.',
+    tag: 'Automatic',
+    tone: 'bg-amber-50 border-amber-200 text-amber-800',
+    sample: 'Works on photos too',
+  },
+  {
+    icon: Languages,
+    title: 'Marathi, Hindi & English',
+    desc: 'Switch any summary or hard paragraph into your preferred everyday language in one click.',
+    tag: '3 Languages',
+    tone: 'bg-indigo-50 border-indigo-200 text-indigo-700',
+    sample: 'English • मराठी • हिन्दी',
+  },
+  {
+    icon: MessageSquareText,
+    title: 'Ask Your Papers',
+    desc: 'Have a doubt? Ask a question like "When does this expire?" and get a clear answer from your own files.',
+    tag: 'Q&A Helper',
+    tone: 'bg-teal-50 border-teal-200 text-teal-700',
+    sample: 'Shows the exact page',
+  },
+  {
+    icon: ListChecks,
+    title: 'Easy Action Checklists',
+    desc: 'Turn long notices into a short to-do list so you know what papers to gather and tick them off as you go.',
+    tag: 'Organize',
+    tone: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+    sample: 'Track your progress',
+  },
+  {
+    icon: BellRing,
+    title: 'Timely Reminders',
+    desc: 'Never pay a late fee or miss a renewal. Get notified before any due date or expiry date arrives.',
+    tag: 'On Time',
+    tone: 'bg-rose-50 border-rose-200 text-rose-700',
+    sample: '1 month • 1 week • 1 day',
+  },
+  {
+    icon: Volume2,
+    title: 'Listen & Speak',
+    desc: 'Hear summaries read aloud or speak your question into the mic instead of typing.',
+    tag: 'Voice Ready',
+    tone: 'bg-amber-50 border-amber-200 text-amber-800',
+    sample: 'Easy on the eyes',
+  },
+  {
+    icon: LayoutDashboard,
+    title: 'Clear Home Overview',
+    desc: 'See all your saved papers, upcoming due dates, and pending tasks on one clean screen.',
+    tag: 'Dashboard',
+    tone: 'bg-indigo-50 border-indigo-200 text-indigo-700',
+    sample: 'Updated live',
+  },
+  {
+    icon: UserCheck,
+    title: 'Personal Settings',
+    desc: 'Pick your preferred language, choose Day or Night mode, and control which alerts you receive.',
+    tag: 'Your Way',
+    tone: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+    sample: 'Light & Dark mode',
+  },
 ];
 
 export const FeaturesPage = () => (
-  <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
-    {/* Editorial Header */}
-    <div className="pb-8 border-b border-slate-300/80 space-y-4">
-      <div className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-amber-800">
-        <span className="h-px w-8 bg-amber-700/60" aria-hidden="true" />
-        <span>Platform Architecture</span>
+  <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-14 space-y-12">
+    {/* Visual Full-Width Header */}
+    <div className="rounded-3xl bg-teal-900 text-white p-8 sm:p-12 grid lg:grid-cols-12 gap-8 items-center shadow-lg">
+      <div className="lg:col-span-8 space-y-4">
+        <span className="inline-block px-3 py-1 rounded-full bg-amber-200/20 border border-amber-200/40 text-amber-200 text-xs font-semibold uppercase tracking-wide">
+          All Features
+        </span>
+        <h1 className="font-editorial text-4xl sm:text-5xl font-semibold leading-tight">
+          Everything you need to handle paperwork without stress
+        </h1>
+        <p className="text-teal-100/90 text-base sm:text-lg max-w-2xl leading-relaxed">
+          Built to feel calm and straightforward — upload once, understand clearly, and stay ahead
+          of every deadline.
+        </p>
       </div>
-      <h1 className="font-editorial text-4xl sm:text-5xl font-semibold text-slate-900 tracking-tight leading-[1.08] max-w-3xl">
-        All 9 LifeEase modules working together
-      </h1>
-      <p className="text-lg text-slate-600 max-w-2xl leading-relaxed">
-        From private upload to OCR, Gemini analysis, RAG answers, checklists, and deadline alerts —
-        backed by real APIs and MongoDB persistence.
-      </p>
+      <div className="lg:col-span-4 grid grid-cols-2 gap-3 text-center">
+        {[
+          { num: '9', label: 'Helpful Tools' },
+          { num: '3', label: 'Languages' },
+          { num: '7', label: 'Smart Folders' },
+          { num: '24/7', label: 'Private Access' },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="rounded-2xl bg-teal-950/45 border border-teal-700/60 p-4"
+          >
+            <p className="font-editorial text-3xl font-semibold text-amber-200">{item.num}</p>
+            <p className="text-xs text-teal-100/90 mt-1">{item.label}</p>
+          </div>
+        ))}
+      </div>
     </div>
 
-    {/* Editorial Ruled Index List */}
-    <div className="divide-y divide-slate-200 border-b border-slate-200">
-      {MODULES.map(({ num, icon: Icon, title, desc }) => (
+    {/* Visual Feature Card Grid */}
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {FEATURES.map(({ icon: Icon, title, desc, tag, tone, sample }) => (
         <div
-          key={num}
-          className="py-6 sm:py-7 grid grid-cols-12 gap-4 sm:gap-6 items-start"
+          key={title}
+          className="group bg-[#fffefc] border border-slate-200 rounded-2xl p-6 shadow-xs hover:shadow-md hover:border-teal-300 transition-all flex flex-col justify-between gap-5"
         >
-          <div className="col-span-3 sm:col-span-2 flex items-center gap-3">
-            <span className="font-editorial text-2xl sm:text-3xl italic text-amber-700/80 tabular-nums">
-              {num}
-            </span>
-            <div className="hidden sm:flex h-9 w-9 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 items-center justify-center shrink-0">
-              <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className={`h-12 w-12 rounded-2xl border flex items-center justify-center ${tone}`}>
+                <Icon className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <span className="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                {tag}
+              </span>
             </div>
+            <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+            <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
           </div>
-          <div className="col-span-9 sm:col-span-4">
-            <h2 className="font-display text-base sm:text-lg font-semibold text-slate-900 tracking-normal">
-              {title}
-            </h2>
+          <div className="pt-3 border-t border-dashed border-slate-200 flex items-center gap-2 text-xs font-medium text-teal-800">
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{sample}</span>
           </div>
-          <p className="col-span-12 sm:col-span-6 text-sm text-slate-600 leading-relaxed">
-            {desc}
-          </p>
         </div>
       ))}
     </div>
 
-    <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link to="/register">
-          <Button size="lg">
-            Create your account
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Button>
-        </Link>
-        <Link to="/login">
-          <Button variant="secondary" size="lg">
-            I already have an account
-          </Button>
-        </Link>
-      </div>
+    {/* Bottom CTA */}
+    <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+      <Link to="/register">
+        <Button size="lg">
+          Start Free Now
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      </Link>
+      <Link to="/login">
+        <Button variant="secondary" size="lg">
+          I already have an account
+        </Button>
+      </Link>
     </div>
   </div>
 );

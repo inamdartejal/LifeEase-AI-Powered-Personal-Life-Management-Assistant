@@ -148,6 +148,260 @@ html.le-reduced-motion *::after {
   scroll-behavior: auto !important;
 }
 
+html.le-dark {
+  color-scheme: dark;
+  --le-bg: #101413;
+  --le-surface: #181e1c;
+  --le-sidebar: #08201c;
+  --le-border: #2a3431;
+  --le-text: #f1ede5;
+  --le-muted: #c2bdb2;
+  --le-primary: #5fd1ba;
+  --le-primary-hover: #7de0cc;
+  --le-primary-soft: #132c27;
+  --le-accent: #f0be67;
+
+  /* Warm dark neutrals — crisp hierarchy from canvas to headings */
+  --color-slate-50: #101413;
+  --color-slate-100: #1e2623;
+  --color-slate-200: #2d3834;
+  --color-slate-300: #41504a;
+  --color-slate-400: #919993;
+  --color-slate-500: #b2b5ad;
+  --color-slate-600: #cccbc2;
+  --color-slate-700: #e0ddd4;
+  --color-slate-800: #eeebe4;
+  --color-slate-900: #f7f4ee;
+  --color-slate-950: #ffffff;
+
+  /* Soft dark tinted surfaces & luminous readable ink */
+  --color-teal-50: #122925;
+  --color-teal-100: #193832;
+  --color-teal-200: #27544b;
+  --color-amber-50: #2c2213;
+  --color-amber-100: #3d2e17;
+  --color-amber-200: #634922;
+  --color-amber-700: #f0be67;
+  --color-amber-800: #f5cd83;
+  --color-amber-900: #fbe0a9;
+  --color-emerald-50: #13291e;
+  --color-emerald-100: #1b3b2c;
+  --color-emerald-200: #2d5943;
+  --color-emerald-600: #5ec78e;
+  --color-emerald-700: #73d6a0;
+  --color-emerald-800: #93e0b6;
+  --color-emerald-900: #b9eed0;
+  --color-rose-50: #2f1917;
+  --color-rose-100: #442320;
+  --color-rose-200: #69342e;
+  --color-rose-700: #f29186;
+  --color-rose-800: #f6aba2;
+  --color-rose-900: #fbd0ca;
+  --color-indigo-50: #1b2036;
+  --color-indigo-100: #252c4a;
+  --color-indigo-200: #3b4673;
+  --color-indigo-700: #a0b3f5;
+  --color-indigo-800: #bccaf8;
+  --color-indigo-950: #e0e7fc;
+  --color-sky-50: #132533;
+  --color-sky-200: #2a5373;
+  --color-sky-700: #7cc9f7;
+}
+
+html.le-dark body {
+  background-color: var(--le-bg);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 0.75px, transparent 0.75px);
+  color: var(--le-text);
+}
+
+/* Surfaces */
+html.le-dark .bg-white,
+html.le-dark .bg-white\/95,
+html.le-dark .bg-white\/80,
+html.le-dark .bg-white\/70,
+html.le-dark .bg-\[\#fffefc\],
+html.le-dark .bg-\[\#fffefc\]\/90,
+html.le-dark .bg-\[\#faf8f4\]\/90 {
+  background-color: #181e1c !important;
+}
+
+html.le-dark .bg-\[\#f4f0e7\]\/70,
+html.le-dark .bg-\[\#f2ede3\] {
+  background-color: #141a18 !important;
+}
+
+html.le-dark header {
+  background-color: rgba(18, 24, 22, 0.94) !important;
+  border-color: #2a3431 !important;
+}
+
+/* Readable colored text across all links, icons, headings & badges */
+html.le-dark .text-teal-700,
+html.le-dark .hover\:text-teal-700:hover {
+  color: #63d5be;
+}
+
+html.le-dark .text-teal-800,
+html.le-dark .text-teal-900,
+html.le-dark .text-teal-950 {
+  color: #8ee3d1;
+}
+
+html.le-dark .text-amber-700,
+html.le-dark .text-amber-800,
+html.le-dark .text-amber-900 {
+  color: #f5cd83;
+}
+
+html.le-dark .text-emerald-600,
+html.le-dark .text-emerald-700,
+html.le-dark .text-emerald-800,
+html.le-dark .text-emerald-900 {
+  color: #85dda9;
+}
+
+html.le-dark .text-rose-700,
+html.le-dark .text-rose-800,
+html.le-dark .text-rose-900 {
+  color: #f5a096;
+}
+
+html.le-dark .text-indigo-700,
+html.le-dark .text-indigo-800,
+html.le-dark .text-indigo-950 {
+  color: #b4c4fa;
+}
+
+html.le-dark .text-sky-700 {
+  color: #84cef9;
+}
+
+/* Keep filled primary & danger buttons crisp with white text */
+html.le-dark button.bg-teal-700,
+html.le-dark a.bg-teal-700,
+html.le-dark .bg-teal-700.text-white {
+  background-color: #196e5f;
+  color: #ffffff;
+}
+
+html.le-dark button.bg-teal-700:hover,
+html.le-dark .hover\:bg-teal-800:hover {
+  background-color: #218573;
+}
+
+html.le-dark button.bg-rose-700,
+html.le-dark .bg-rose-700.text-white {
+  background-color: #a83a2e;
+  color: #ffffff;
+}
+
+/* Keep deep forest-teal hero/sidebar/CTA banners & light button crisp */
+html.le-dark .bg-teal-900 .text-white {
+  color: #ffffff;
+}
+
+html.le-dark .bg-teal-900 .text-teal-50,
+html.le-dark .bg-teal-900 .text-teal-50\/85 {
+  color: #e6f3f0;
+}
+
+html.le-dark .bg-teal-900 .text-teal-100,
+html.le-dark .bg-teal-900 .text-teal-100\/90,
+html.le-dark .bg-teal-900 .text-teal-100\/85,
+html.le-dark .bg-teal-900 .text-teal-100\/80 {
+  color: #d7ebe6;
+}
+
+html.le-dark .bg-teal-900 .text-teal-200,
+html.le-dark .bg-teal-900 .text-teal-200\/85,
+html.le-dark .bg-teal-900 .text-teal-200\/80,
+html.le-dark .bg-teal-900 .text-teal-200\/70 {
+  color: #b6dbd3;
+}
+
+html.le-dark .bg-teal-900 .text-amber-200,
+html.le-dark .bg-teal-900 .text-amber-200\/80,
+html.le-dark .bg-teal-900 .text-amber-200\/75 {
+  color: #f5d48e;
+}
+
+html.le-dark .bg-teal-900 .bg-amber-200 {
+  background-color: #f5d48e;
+  color: #0c3831;
+}
+
+html.le-dark .bg-teal-900 .bg-amber-200\/20 {
+  background-color: rgba(245, 212, 142, 0.2);
+  border-color: rgba(245, 212, 142, 0.45);
+}
+
+html.le-dark .bg-teal-900 a:hover,
+html.le-dark .bg-teal-900 button:hover {
+  color: #ffffff;
+}
+
+html.le-dark .bg-teal-900 button.text-teal-900,
+html.le-dark .bg-teal-900 .bg-\[\#fffefc\].text-teal-900 {
+  background-color: #f4f1eb !important;
+  color: #0c3831 !important;
+}
+
+html.le-dark .bg-teal-900 a.bg-slate-50 {
+  background-color: #101413;
+  color: #8ee3d1;
+}
+
+html.le-dark .bg-teal-900 a.bg-slate-50:hover {
+  color: #a8eee0;
+}
+
+html.le-dark .bg-teal-900 .bg-amber-700 {
+  background-color: #f5d48e;
+}
+
+html.le-dark .bg-teal-900 .group:hover .group-hover\:text-amber-200 {
+  color: #f5d48e;
+}
+
+html.le-dark .bg-teal-900 .bg-teal-900\/50,
+html.le-dark .bg-teal-900 .border-teal-700\/50,
+html.le-dark .bg-teal-900 .border-teal-700\/60 {
+  border-color: rgba(126, 182, 167, 0.28);
+}
+
+/* Form controls & placeholders */
+html.le-dark input,
+html.le-dark select,
+html.le-dark textarea {
+  background-color: #121716;
+  color: #f7f4ee;
+  border-color: #3f4d48;
+}
+
+html.le-dark input::placeholder,
+html.le-dark textarea::placeholder {
+  color: #8f9993;
+}
+
+html.le-dark select option {
+  background-color: #181e1c;
+  color: #f7f4ee;
+}
+
+/* Dividers, selection & scrollbars */
+html.le-dark ::selection {
+  background-color: #27544b;
+  color: #f7f4ee;
+}
+
+html.le-dark ::-webkit-scrollbar-thumb {
+  background-color: #3a4742;
+}
+
+html.le-dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #4f6059;
+}
+
 body {
   background-color: var(--le-bg);
   background-image: radial-gradient(rgba(28, 25, 23, 0.024) 0.75px, transparent 0.75px);

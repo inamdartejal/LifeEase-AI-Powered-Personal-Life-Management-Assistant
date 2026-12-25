@@ -2,7 +2,7 @@
   "name": "lifeease",
   "version": "1.0.0",
   "private": true,
-  "description": "LifeEase – AI-Powered Personal Document Intelligence and Accessibility Platform (SDG 10)",
+  "description": "LifeEase – AI-Powered Personal Document Intelligence and Accessibility Platform",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix client install",
     "dev:server": "npm --prefix server run dev",

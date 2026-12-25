@@ -388,7 +388,7 @@ export const RemindersPage = () => {
               onChange={(e) => setForm({ ...form, emailEnabled: e.target.checked })}
               className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
             />
-            Send email notification when SMTP is configured
+            Send me an email reminder as well
           </label>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>

@@ -1,6 +1,7 @@
 const Task = require('../models/Task');
 const Document = require('../models/Document');
 const Activity = require('../models/Activity');
+const Notification = require('../models/Notification');
 const { isValidObjectId, safeText } = require('../utils/sanitize');
 const { parseDateSafe } = require('../utils/dates');
 
@@ -134,6 +135,21 @@ const updateTask = async (req, res, next) => {
         description: `Completed action task "${task.title}".`,
         relatedDocumentId: task.documentId || null,
       });
+
+      if (
+        req.user.notificationPreferences?.inAppEnabled !== false &&
+        req.user.notificationPreferences?.taskAlerts !== false
+      ) {
+        await Notification.create({
+          userId: req.user._id,
+          title: `Task completed: ${task.title}`,
+          message: `You marked "${task.title}" as done.`,
+          type: 'task',
+          severity: 'success',
+          relatedDocumentId: task.documentId || null,
+          relatedTaskId: task._id,
+        });
+      }
     }
 
     res.json({

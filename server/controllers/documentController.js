@@ -502,12 +502,13 @@ const reanalyzeDocument = async (req, res, next) => {
     const processed = await processDocumentPipeline({
       documentId: existing._id,
       user: req.user,
+      isReanalysis: true,
     });
 
     res.json({
       success: true,
       message: processed.aiAnalyzedAt
-        ? 'AI analysis completed. Please review the updated extraction.'
+        ? 'Summary refreshed! Please review the details below.'
         : processed.processingStage,
       document: processed,
     });
@@ -535,16 +536,44 @@ const translateDocument = async (req, res, next) => {
       ? req.body.style
       : req.user.explanationStyle || 'simple';
 
-    if (!doc.extractedText && !doc.summary?.detailed && !doc.summary?.simple) {
+    const factLines = [];
+    if (doc.name) factLines.push(`Document Title: ${doc.name}`);
+    if (doc.category) factLines.push(`Category: ${doc.category}${doc.subCategory ? ` (${doc.subCategory})` : ''}`);
+    if (Array.isArray(doc.extractedFields) && doc.extractedFields.length > 0) {
+      factLines.push(
+        ...doc.extractedFields.map((f) => `${f.label}: ${f.value}${f.verified ? ' [verified]' : ''}`)
+      );
+    }
+    if (Array.isArray(doc.importantDates) && doc.importantDates.length > 0) {
+      factLines.push(
+        ...doc.importantDates.map(
+          (d) =>
+            `${d.label}: ${d.dateText || (d.date ? new Date(d.date).toISOString().slice(0, 10) : '')} (${d.type})`
+        )
+      );
+    }
+    if (Array.isArray(doc.amounts) && doc.amounts.length > 0) {
+      factLines.push(...doc.amounts.map((a) => `${a.label}: ${a.value}`));
+    }
+    if (Array.isArray(doc.conditions) && doc.conditions.length > 0) {
+      factLines.push('Important Conditions:\n- ' + doc.conditions.join('\n- '));
+    }
+    if (Array.isArray(doc.requiredDocuments) && doc.requiredDocuments.length > 0) {
+      factLines.push('Required Documents:\n- ' + doc.requiredDocuments.join('\n- '));
+    }
+    const structuredFacts = factLines.join('\n');
+
+    if (!doc.extractedText && !doc.summary?.detailed && !doc.summary?.simple && !doc.extractedFields?.length) {
       return res.status(400).json({
         success: false,
-        message: 'No text is available yet for this document to simplify or translate.',
+        message: 'No text is available yet for this document. Click Refresh Summary first.',
       });
     }
 
     const result = await simplifyAndTranslateWithGemini({
       fullText: doc.extractedText,
       summaryText: doc.summary?.detailed || doc.summary?.simple || '',
+      structuredFacts,
       targetLanguage,
       style,
     });

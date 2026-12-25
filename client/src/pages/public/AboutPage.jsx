@@ -1,84 +1,131 @@
 import { Link } from 'react-router-dom';
-import { Globe2, Shield, Languages, Accessibility, ArrowRight } from 'lucide-react';
+import {
+  Languages,
+  ShieldCheck,
+  HeartHandshake,
+  ArrowRight,
+  Clock,
+  FileText,
+  Sparkles,
+  CheckCircle2,
+} from 'lucide-react';
 import { Button } from '../../components/ui';
 
 export const AboutPage = () => (
-  <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-14">
-    {/* Editorial Split Hero */}
-    <div className="grid lg:grid-cols-12 gap-8 pb-10 border-b border-slate-300/80 items-end">
-      <div className="lg:col-span-8 space-y-4">
-        <div className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-amber-800">
-          <span className="h-px w-8 bg-amber-700/60" aria-hidden="true" />
-          <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>About LifeEase</span>
-        </div>
-        <h1 className="font-editorial text-4xl sm:text-5xl font-semibold text-slate-900 tracking-tight leading-[1.08]">
-          Everyone deserves to understand the documents that affect their life.
+  <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-14 space-y-14">
+    {/* Friendly Full-Width Split Hero */}
+    <div className="grid lg:grid-cols-12 gap-10 items-center pb-12 border-b border-slate-200">
+      <div className="lg:col-span-7 space-y-5">
+        <span className="inline-block px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold uppercase tracking-wide">
+          About LifeEase
+        </span>
+        <h1 className="font-editorial text-4xl sm:text-5xl font-semibold text-slate-900 leading-[1.1]">
+          Everyone should be able to understand their own important papers.
         </h1>
+        <p className="text-lg text-slate-600 leading-relaxed max-w-2xl">
+          Bills, certificates, insurance papers, and official letters can be hard to read.
+          LifeEase turns them into short, clear notes in your language so you always know what
+          matters and what to do next.
+        </p>
+        <Link to="/register" className="inline-block pt-1">
+          <Button size="lg">
+            Try LifeEase Free
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </Link>
       </div>
-      <div className="lg:col-span-4">
-        <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-          LifeEase is an AI-powered personal document intelligence and accessibility platform created
-          to help individuals organize, understand, and act on critical educational, financial,
-          vehicle, property, and government paperwork.
+
+      {/* Simple Visual Story Card */}
+      <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+        <div className="bg-[#fffefc] border border-slate-200 rounded-2xl p-6 space-y-2 shadow-xs">
+          <div className="h-10 w-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+            <FileText className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <p className="text-base font-semibold text-slate-900">Less confusion</p>
+          <p className="text-xs text-slate-600">Plain words instead of long hard lines.</p>
+        </div>
+        <div className="bg-[#fffefc] border border-slate-200 rounded-2xl p-6 space-y-2 shadow-xs">
+          <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center">
+            <Languages className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <p className="text-base font-semibold text-slate-900">Your language</p>
+          <p className="text-xs text-slate-600">English, Marathi, and Hindi ready.</p>
+        </div>
+        <div className="bg-[#fffefc] border border-slate-200 rounded-2xl p-6 space-y-2 shadow-xs">
+          <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <Clock className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <p className="text-base font-semibold text-slate-900">Save time</p>
+          <p className="text-xs text-slate-600">Find any saved paper in seconds.</p>
+        </div>
+        <div className="bg-[#fffefc] border border-slate-200 rounded-2xl p-6 space-y-2 shadow-xs">
+          <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <p className="text-base font-semibold text-slate-900">Only yours</p>
+          <p className="text-xs text-slate-600">Your files stay safe and private.</p>
+        </div>
+      </div>
+    </div>
+
+    {/* Three Simple Promises */}
+    <div className="grid md:grid-cols-3 gap-6">
+      <div className="bg-[#fffefc] border border-slate-200 rounded-2xl p-7 space-y-3 shadow-xs border-t-4 border-t-teal-700">
+        <Languages className="h-6 w-6 text-teal-700" aria-hidden="true" />
+        <h2 className="text-xl font-semibold text-slate-900">Easy to understand</h2>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          No confusing words. Every document is explained in everyday English, Marathi (मराठी), or
+          Hindi (हिन्दी).
+        </p>
+      </div>
+      <div className="bg-[#fffefc] border border-slate-200 rounded-2xl p-7 space-y-3 shadow-xs border-t-4 border-t-amber-600">
+        <HeartHandshake className="h-6 w-6 text-amber-800" aria-hidden="true" />
+        <h2 className="text-xl font-semibold text-slate-900">Made for everyone</h2>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Helpful for students, parents, elders, and anyone who wants to handle paperwork quickly
+          without stress.
+        </p>
+      </div>
+      <div className="bg-[#fffefc] border border-slate-200 rounded-2xl p-7 space-y-3 shadow-xs border-t-4 border-t-emerald-700">
+        <ShieldCheck className="h-6 w-6 text-emerald-700" aria-hidden="true" />
+        <h2 className="text-xl font-semibold text-slate-900">You stay in control</h2>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Always double-check saved dates and details before setting a reminder. Delete any file
+          whenever you want.
         </p>
       </div>
     </div>
 
-    {/* Ruled Three Pillars (no boxy borders) */}
-    <div className="grid md:grid-cols-3 gap-8">
-      <div className="space-y-3 pt-5 border-t-2 border-teal-700">
-        <Languages className="h-5 w-5 text-teal-700" aria-hidden="true" />
-        <h2 className="font-display text-lg font-semibold text-slate-900 tracking-normal">
-          Bridging Language Gaps
+    {/* Who Uses It */}
+    <div className="rounded-3xl bg-teal-900 text-white p-8 sm:p-12 shadow-lg grid lg:grid-cols-12 gap-8 items-center">
+      <div className="lg:col-span-7 space-y-4">
+        <div className="inline-flex items-center gap-2 text-amber-200 text-xs font-semibold uppercase tracking-wide">
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          <span>Built for Everyday Life</span>
+        </div>
+        <h2 className="font-editorial text-3xl sm:text-4xl font-semibold leading-snug">
+          Simple help for real documents you already have
         </h2>
-        <p className="text-sm text-slate-600 leading-relaxed">
-          Users can read summaries, legal terms, and AI answers in English, Marathi (मराठी), or
-          Hindi (हिन्दी) — matching their comfort level.
-        </p>
+        <ul className="grid sm:grid-cols-2 gap-2.5 text-sm text-teal-100">
+          {[
+            'School & course certificates',
+            'Car & bike insurance papers',
+            'Electricity & utility bills',
+            'Rental & home agreements',
+            'Scholarship notices & forms',
+            'Personal IDs & receipts',
+          ].map((item) => (
+            <li key={item} className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-amber-200 shrink-0" aria-hidden="true" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="space-y-3 pt-5 border-t-2 border-amber-700">
-        <Accessibility className="h-5 w-5 text-amber-800" aria-hidden="true" />
-        <h2 className="font-display text-lg font-semibold text-slate-900 tracking-normal">
-          Accessible by Design
-        </h2>
-        <p className="text-sm text-slate-600 leading-relaxed">
-          Adjustable font scaling, high-contrast mode, keyboard navigation, voice input, and
-          read-aloud synthesis lower barriers for low digital literacy and visual fatigue.
-        </p>
-      </div>
-      <div className="space-y-3 pt-5 border-t-2 border-slate-700">
-        <Shield className="h-5 w-5 text-slate-800" aria-hidden="true" />
-        <h2 className="font-display text-lg font-semibold text-slate-900 tracking-normal">
-          Privacy &amp; Accuracy First
-        </h2>
-        <p className="text-sm text-slate-600 leading-relaxed">
-          Every document is privately scoped to its owner. AI-extracted fields and deadlines are
-          clearly marked for user verification before reminders are scheduled.
-        </p>
-      </div>
-    </div>
-
-    {/* Editorial SDG 10 Pull-Quote Dossier */}
-    <div className="rounded-3xl bg-teal-900 text-white p-8 sm:p-12 shadow-lg ring-1 ring-teal-950/30 grid lg:grid-cols-12 gap-8 items-center">
-      <div className="lg:col-span-8 space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-amber-200">
-          UN SDG 10 · Reduced Inequalities
-        </p>
-        <h2 className="font-editorial text-2xl sm:text-3xl font-semibold leading-snug">
-          Alignment with UN SDG 10 – Reduced Inequalities
-        </h2>
-        <p className="text-teal-100/90 leading-relaxed">
-          Complex administrative language disproportionately disadvantages first-generation students,
-          migrant workers, rural families, and older adults. By translating bureaucratic documents
-          into plain, actionable guidance with deadline protection, LifeEase promotes equitable
-          access to education scholarships, legal rights, insurance benefits, and civic services.
-        </p>
-      </div>
-      <div className="lg:col-span-4 flex lg:justify-end">
+      <div className="lg:col-span-5 flex lg:justify-end">
         <Link to="/register">
           <Button size="lg" className="bg-[#fffefc] text-teal-900 hover:bg-amber-50 shadow-sm">
-            Get Started with LifeEase
+            Create Free Account
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </Link>

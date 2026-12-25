@@ -78,13 +78,24 @@ export const DocumentsPage = () => {
 
   const handleFilePick = (file) => {
     if (!file) return;
-    const allowed = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
-    if (!allowed.includes(file.type)) {
-      toast.error('Please upload a PDF, JPG, or PNG file.');
+    const allowedMimes = [
+      'application/pdf',
+      'image/jpeg',
+      'image/jpg',
+      'image/pjpeg',
+      'image/png',
+      'image/webp',
+      'image/heic',
+      'image/heif',
+    ];
+    const ext = (file.name || '').toLowerCase().match(/\.[^.]+$/)?.[0] || '';
+    const allowedExts = ['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif'];
+    if (!allowedMimes.includes((file.type || '').toLowerCase()) && !allowedExts.includes(ext)) {
+      toast.error('Please upload a PDF, JPG, PNG, WebP, or HEIC photo/document.');
       return;
     }
-    if (file.size > 15 * 1024 * 1024) {
-      toast.error('Maximum file size is 15 MB.');
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error('Maximum file size is 20 MB.');
       return;
     }
     setSelectedFile(file);
@@ -363,16 +374,16 @@ export const DocumentsPage = () => {
                 <p className="text-sm font-medium text-slate-800">
                   Drag and drop your file here, or choose from device
                 </p>
-                <p className="text-xs text-slate-500 mt-1">PDF, JPG, or PNG • Max 15 MB</p>
+                <p className="text-xs text-slate-500 mt-1">PDF, JPG, PNG, WebP, or HEIC phone scan • Max 20 MB</p>
               </>
             )}
             <label className="inline-block mt-3">
               <span className="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-sm font-medium text-slate-800 hover:bg-slate-100 cursor-pointer">
-                {selectedFile ? 'Change file' : 'Select file'}
+                {selectedFile ? 'Change file' : 'Select file or photo'}
               </span>
               <input
                 type="file"
-                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                accept="image/*,.pdf,application/pdf,.heic,.heif,.webp"
                 className="sr-only"
                 onChange={(e) => handleFilePick(e.target.files?.[0])}
               />
@@ -430,7 +441,7 @@ export const DocumentsPage = () => {
         onConfirm={handleDelete}
         loading={deleting}
         title="Delete document?"
-        description={`This will permanently delete "${deleteTarget?.name}", its private stored file, RAG search chunks, and linked reminders/tasks.`}
+        description={`This will permanently delete "${deleteTarget?.name}", its saved file, and any linked reminders or tasks.`}
       />
     </div>
   );

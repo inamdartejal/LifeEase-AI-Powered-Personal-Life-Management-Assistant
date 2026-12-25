@@ -1,32 +1,39 @@
 import { useState } from 'react';
-import { Save, KeyRound, Accessibility, Bell, User } from 'lucide-react';
+import { Save, KeyRound, Palette, Bell, User, Sun, Moon } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useAccessibility } from '../../context/AccessibilityContext';
 import { useToast } from '../../context/ToastContext';
-import { LANGUAGES, EXPLANATION_STYLES, FONT_SIZE_OPTIONS } from '../../utils/constants';
+import { LANGUAGES, EXPLANATION_STYLES } from '../../utils/constants';
 import { Button, Card, Input, Select } from '../../components/ui';
+
+const REMINDER_TIMING_OPTIONS = [
+  { days: 30, label: '1 month before' },
+  { days: 7, label: '1 week before' },
+  { days: 1, label: '1 day before' },
+];
 
 export const ProfilePage = () => {
   const { user, updateUserState } = useAuth();
-  const { updatePrefs } = useAccessibility();
+  const { prefs, updatePrefs } = useAccessibility();
   const toast = useToast();
 
   const [name, setName] = useState(user?.name || '');
   const [preferredLanguage, setPreferredLanguage] = useState(user?.preferredLanguage || 'english');
   const [explanationStyle, setExplanationStyle] = useState(user?.explanationStyle || 'simple');
-  const [accessibility, setAccessibility] = useState({
-    fontSize: user?.accessibility?.fontSize || 'normal',
-    highContrast: Boolean(user?.accessibility?.highContrast),
-    reducedMotion: Boolean(user?.accessibility?.reducedMotion),
-    voiceAutoRead: Boolean(user?.accessibility?.voiceAutoRead),
-  });
+  const [theme, setTheme] = useState(user?.accessibility?.theme || prefs.theme || 'light');
+  const [voiceAutoRead, setVoiceAutoRead] = useState(Boolean(user?.accessibility?.voiceAutoRead));
+
   const [notif, setNotif] = useState({
-    emailEnabled: user?.notificationPreferences?.emailEnabled !== false,
     inAppEnabled: user?.notificationPreferences?.inAppEnabled !== false,
-    expiryAlerts: user?.notificationPreferences?.expiryAlerts !== false,
+    emailEnabled: user?.notificationPreferences?.emailEnabled !== false,
+    uploadAlerts: user?.notificationPreferences?.uploadAlerts !== false,
     taskAlerts: user?.notificationPreferences?.taskAlerts !== false,
-    defaultIntervalsText: (user?.notificationPreferences?.defaultReminderIntervals || [30, 7, 1]).join(', '),
+    expiryAlerts: user?.notificationPreferences?.expiryAlerts !== false,
+    intervals: Array.isArray(user?.notificationPreferences?.defaultReminderIntervals) &&
+      user.notificationPreferences.defaultReminderIntervals.length > 0
+      ? user.notificationPreferences.defaultReminderIntervals
+      : [30, 7, 1],
   });
   const [saving, setSaving] = useState(false);
 
@@ -37,31 +44,48 @@ export const ProfilePage = () => {
   });
   const [changingPass, setChangingPass] = useState(false);
 
+  const toggleInterval = (days) => {
+    setNotif((prev) => {
+      const exists = prev.intervals.includes(days);
+      const next = exists
+        ? prev.intervals.filter((d) => d !== days)
+        : [...prev.intervals, days].sort((a, b) => b - a);
+      return { ...prev, intervals: next.length ? next : [1] };
+    });
+  };
+
+  const handleThemePick = (nextTheme) => {
+    setTheme(nextTheme);
+    updatePrefs({ theme: nextTheme });
+  };
+
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const defaultReminderIntervals = notif.defaultIntervalsText
-        .split(',')
-        .map((x) => Number.parseInt(x.trim(), 10))
-        .filter((n) => Number.isFinite(n) && n >= 0);
-
       const { data } = await api.put('/users/profile', {
         name: name.trim(),
         preferredLanguage,
         explanationStyle,
-        accessibility,
+        accessibility: {
+          theme,
+          voiceAutoRead,
+        },
         notificationPreferences: {
-          emailEnabled: notif.emailEnabled,
           inAppEnabled: notif.inAppEnabled,
-          expiryAlerts: notif.expiryAlerts,
+          emailEnabled: notif.emailEnabled,
+          uploadAlerts: notif.uploadAlerts,
           taskAlerts: notif.taskAlerts,
-          defaultReminderIntervals: defaultReminderIntervals.length ? defaultReminderIntervals : [30, 7, 1],
+          expiryAlerts: notif.expiryAlerts,
+          defaultReminderIntervals: notif.intervals,
         },
       });
       updateUserState(data.user);
-      updatePrefs(data.user.accessibility);
-      toast.success('Profile and accessibility preferences saved!');
+      updatePrefs({
+        theme: data.user.accessibility?.theme || theme,
+        voiceAutoRead: Boolean(data.user.accessibility?.voiceAutoRead),
+      });
+      toast.success('Profile and preferences saved!');
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -98,27 +122,18 @@ export const ProfilePage = () => {
     <div className="space-y-6">
       <div className="pb-5 border-b border-slate-200/90 space-y-1">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
-          Account &amp; Accessibility
+          Your Account
         </p>
         <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight">
           Profile &amp; Settings
         </h1>
         <p className="text-sm text-slate-600">
-          Personalize your language, explanation style, notifications, and accessibility experience.
+          Update your name, language, Day or Night theme, and alerts.
         </p>
       </div>
 
-      {/* Signature Forest-Teal User Dossier Strip */}
+      {/* User Summary Strip */}
       <div className="relative rounded-2xl bg-teal-900 text-white p-6 shadow-md ring-1 ring-teal-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.045]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-            backgroundSize: '36px 36px',
-          }}
-        />
         <div className="relative flex items-center gap-4 min-w-0">
           <div
             aria-hidden="true"
@@ -131,14 +146,9 @@ export const ProfilePage = () => {
             <p className="text-xs text-teal-200/85 truncate">{user?.email}</p>
           </div>
         </div>
-        <div className="relative flex flex-wrap gap-2 text-xs">
-          <span className="px-3 py-1 rounded-full bg-teal-950/50 border border-teal-700/60 text-amber-200 font-medium capitalize">
-            {user?.preferredLanguage || 'english'}
-          </span>
-          <span className="px-3 py-1 rounded-full bg-teal-950/50 border border-teal-700/60 text-teal-100 font-medium capitalize">
-            {user?.explanationStyle || 'simple'} style
-          </span>
-        </div>
+        <span className="px-3 py-1 rounded-full bg-teal-950/50 border border-teal-700/60 text-amber-200 text-xs font-medium capitalize w-fit">
+          {user?.preferredLanguage || 'english'}
+        </span>
       </div>
 
       <form onSubmit={handleSaveProfile} className="space-y-6">
@@ -146,7 +156,7 @@ export const ProfilePage = () => {
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
             <User className="h-5 w-5 text-teal-700" aria-hidden="true" />
             <h2 className="font-editorial text-xl font-semibold text-slate-900">
-              Personal Details &amp; AI Preferences
+              Account Details
             </h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
@@ -168,7 +178,7 @@ export const ProfilePage = () => {
           <div className="grid sm:grid-cols-2 gap-4">
             <Select
               id="prof-lang"
-              label="Preferred AI language"
+              label="Preferred language"
               value={preferredLanguage}
               onChange={(e) => setPreferredLanguage(e.target.value)}
             >
@@ -180,7 +190,7 @@ export const ProfilePage = () => {
             </Select>
             <Select
               id="prof-style"
-              label="Preferred explanation style"
+              label="Summary length"
               value={explanationStyle}
               onChange={(e) => setExplanationStyle(e.target.value)}
             >
@@ -193,73 +203,87 @@ export const ProfilePage = () => {
           </div>
         </Card>
 
+        {/* Common Appearance Settings (Day / Night Theme) */}
         <Card padding="p-6" className="space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <Accessibility className="h-5 w-5 text-teal-700" aria-hidden="true" />
+            <Palette className="h-5 w-5 text-teal-700" aria-hidden="true" />
             <h2 className="font-editorial text-xl font-semibold text-slate-900">
-              Accessibility &amp; Reading Preferences
+              Appearance
             </h2>
           </div>
-          <div>
-            <span className="block text-sm font-medium text-slate-800 mb-2">Text size</span>
-            <div className="flex flex-wrap gap-2">
-              {FONT_SIZE_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => {
-                    const next = { ...accessibility, fontSize: opt.value };
-                    setAccessibility(next);
-                    updatePrefs({ fontSize: opt.value });
-                  }}
-                  className={`px-4 py-2 rounded-lg border text-sm font-medium cursor-pointer ${
-                    accessibility.fontSize === opt.value
-                      ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  {opt.preview} — {opt.label}
-                </button>
-              ))}
-            </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <button
+              type="button"
+              onClick={() => handleThemePick('light')}
+              className={`flex items-center gap-4 p-4 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                theme === 'light'
+                  ? 'border-teal-700 bg-teal-50/70'
+                  : 'border-slate-200 bg-slate-50 hover:border-slate-300'
+              }`}
+            >
+              <div className="h-11 w-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                <Sun className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="font-semibold text-slate-900 text-sm">Day Mode (Light)</p>
+                <p className="text-xs text-slate-600 mt-0.5">Bright, clean pages for daytime use</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleThemePick('dark')}
+              className={`flex items-center gap-4 p-4 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                theme === 'dark'
+                  ? 'border-teal-700 bg-teal-50/70'
+                  : 'border-slate-200 bg-slate-50 hover:border-slate-300'
+              }`}
+            >
+              <div className="h-11 w-11 rounded-xl bg-slate-800 text-amber-300 flex items-center justify-center shrink-0">
+                <Moon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="font-semibold text-slate-900 text-sm">Night Mode (Dark)</p>
+                <p className="text-xs text-slate-600 mt-0.5">Softer dark look for night reading</p>
+              </div>
+            </button>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-3 pt-1">
-            {[
-              { key: 'highContrast', label: 'High contrast borders & text' },
-              { key: 'reducedMotion', label: 'Reduce animations & transitions' },
-              { key: 'voiceAutoRead', label: 'Auto-read AI Assistant replies aloud' },
-            ].map(({ key, label }) => (
-              <label key={key} className="flex items-center gap-2.5 text-sm text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={accessibility[key]}
-                  onChange={(e) => {
-                    const val = e.target.checked;
-                    setAccessibility({ ...accessibility, [key]: val });
-                    updatePrefs({ [key]: val });
-                  }}
-                  className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
-                />
-                {label}
-              </label>
-            ))}
-          </div>
+          <label className="flex items-center gap-2.5 text-sm text-slate-700 pt-1">
+            <input
+              type="checkbox"
+              checked={voiceAutoRead}
+              onChange={(e) => {
+                setVoiceAutoRead(e.target.checked);
+                updatePrefs({ voiceAutoRead: e.target.checked });
+              }}
+              className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+            />
+            Read answers aloud automatically
+          </label>
         </Card>
 
+        {/* Everyday Notification Settings */}
         <Card padding="p-6" className="space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
             <Bell className="h-5 w-5 text-teal-700" aria-hidden="true" />
             <h2 className="font-editorial text-xl font-semibold text-slate-900">
-              Notification Preferences
+              Notifications
             </h2>
           </div>
+
+          <p className="text-xs text-slate-600">
+            Choose which updates you want to see in LifeEase:
+          </p>
+
           <div className="grid sm:grid-cols-2 gap-3">
             {[
-              { key: 'inAppEnabled', label: 'In-app notifications' },
-              { key: 'emailEnabled', label: 'Email deadline alerts (SMTP)' },
-              { key: 'expiryAlerts', label: 'Document expiry alerts' },
-              { key: 'taskAlerts', label: 'Checklist task alerts' },
+              { key: 'uploadAlerts', label: 'When a document is uploaded' },
+              { key: 'taskAlerts', label: 'When a task is completed' },
+              { key: 'expiryAlerts', label: 'Upcoming deadlines & due dates' },
+              { key: 'inAppEnabled', label: 'Show bell alerts inside the app' },
+              { key: 'emailEnabled', label: 'Send deadline reminders by email' },
             ].map(({ key, label }) => (
               <label key={key} className="flex items-center gap-2.5 text-sm text-slate-700">
                 <input
@@ -272,18 +296,36 @@ export const ProfilePage = () => {
               </label>
             ))}
           </div>
-          <Input
-            id="prof-intervals"
-            label="Default reminder intervals (days before expiry)"
-            helper="Example: 30, 7, 1"
-            value={notif.defaultIntervalsText}
-            onChange={(e) => setNotif({ ...notif, defaultIntervalsText: e.target.value })}
-          />
+
+          <div className="pt-2 space-y-2">
+            <span className="block text-sm font-medium text-slate-800">
+              Remind me before a deadline
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {REMINDER_TIMING_OPTIONS.map((opt) => {
+                const active = notif.intervals.includes(opt.days);
+                return (
+                  <button
+                    key={opt.days}
+                    type="button"
+                    onClick={() => toggleInterval(opt.days)}
+                    className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-teal-700 text-white border-teal-700'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </Card>
 
         <Button type="submit" size="lg" loading={saving}>
           <Save className="h-4 w-4" aria-hidden="true" />
-          Save Preferences
+          Save Changes
         </Button>
       </form>
 

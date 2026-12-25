@@ -160,7 +160,7 @@ const documentSchema = new mongoose.Schema(
     },
     extractionMethod: {
       type: String,
-      enum: ['pdf-parse', 'ocr', 'pdf-parse+ocr', 'none'],
+      enum: ['pdf-parse', 'ocr', 'pdf-parse+ocr', 'gemini-vision', 'none'],
       default: 'none',
     },
     pageCount: {

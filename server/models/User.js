@@ -32,6 +32,11 @@ const userSchema = new mongoose.Schema(
       default: 'simple',
     },
     accessibility: {
+      theme: {
+        type: String,
+        enum: ['light', 'dark'],
+        default: 'light',
+      },
       fontSize: {
         type: String,
         enum: ['normal', 'large', 'xlarge'],
@@ -62,6 +67,10 @@ const userSchema = new mongoose.Schema(
       defaultReminderIntervals: {
         type: [Number],
         default: [30, 7, 1],
+      },
+      uploadAlerts: {
+        type: Boolean,
+        default: true,
       },
       expiryAlerts: {
         type: Boolean,

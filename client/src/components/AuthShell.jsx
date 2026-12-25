@@ -31,7 +31,7 @@ export const AuthShell = ({ title, subtitle, children, wide = false }) => (
         <div className="inline-flex items-center gap-2.5 text-amber-200 text-xs font-semibold uppercase tracking-[0.12em]">
           <span className="h-px w-6 bg-amber-200/70" aria-hidden="true" />
           <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>UN SDG 10 · Reduced Inequalities</span>
+          <span>Personal Document Intelligence</span>
         </div>
 
         <h2 className="font-editorial text-3xl xl:text-4xl font-semibold leading-[1.12] text-white">

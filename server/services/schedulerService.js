@@ -63,7 +63,9 @@ const processDueReminders = async (now = new Date()) => {
       const wantsEmail =
         reminder.emailEnabled && user.notificationPreferences?.emailEnabled !== false;
       const wantsInApp =
-        reminder.inAppEnabled && user.notificationPreferences?.inAppEnabled !== false;
+        reminder.inAppEnabled &&
+        user.notificationPreferences?.inAppEnabled !== false &&
+        user.notificationPreferences?.expiryAlerts !== false;
 
       if (wantsInApp) {
         await Notification.create({

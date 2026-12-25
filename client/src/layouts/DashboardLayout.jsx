@@ -12,7 +12,8 @@ import {
   LogOut,
   Menu,
   X,
-  Contrast,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
@@ -62,11 +63,12 @@ const getInitials = (name = '') => {
 
 export const DashboardLayout = () => {
   const { user, logout } = useAuth();
-  const { prefs, updatePrefs } = useAccessibility();
+  const { prefs, toggleTheme } = useAccessibility();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
+  const isDark = prefs.theme === 'dark';
 
   useEffect(() => {
     setSidebarOpen(false);
@@ -93,12 +95,6 @@ export const DashboardLayout = () => {
   const handleLogout = async () => {
     await logout();
     navigate('/');
-  };
-
-  const cycleFont = () => {
-    const order = ['normal', 'large', 'xlarge'];
-    const next = order[(order.indexOf(prefs.fontSize) + 1) % order.length];
-    updatePrefs({ fontSize: next });
   };
 
   const currentTitle = getPageTitle(location.pathname);
@@ -214,7 +210,7 @@ export const DashboardLayout = () => {
               {user?.name}
             </p>
             <p className="text-[11px] text-teal-200/80 truncate capitalize mt-0.5">
-              {user?.preferredLanguage || 'english'} • {user?.explanationStyle || 'simple'}
+              {user?.preferredLanguage || 'english'}
             </p>
           </div>
         </div>
@@ -279,25 +275,24 @@ export const DashboardLayout = () => {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={cycleFont}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#fffefc] border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-xs transition-colors cursor-pointer"
-              title="Cycle text size"
-              aria-label={`Adjust text size (current: ${prefs.fontSize})`}
+              onClick={toggleTheme}
+              role="switch"
+              aria-checked={isDark}
+              aria-label={isDark ? 'Switch to day mode' : 'Switch to night mode'}
+              title={isDark ? 'Switch to Day Mode' : 'Switch to Night Mode'}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fffefc] border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium shadow-xs transition-colors cursor-pointer"
             >
-              {prefs.fontSize === 'normal' ? 'A' : prefs.fontSize === 'large' ? 'A+' : 'A++'}
-            </button>
-            <button
-              type="button"
-              onClick={() => updatePrefs({ highContrast: !prefs.highContrast })}
-              className={`p-2 rounded-lg border shadow-xs transition-colors cursor-pointer ${prefs.highContrast
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-[#fffefc] border-slate-200 text-slate-700 hover:bg-slate-100'
-                }`}
-              title="Toggle high contrast mode"
-              aria-label="Toggle high contrast mode"
-              aria-pressed={prefs.highContrast}
-            >
-              <Contrast className="h-4 w-4" aria-hidden="true" />
+              {isDark ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                  <span>Day</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                  <span>Night</span>
+                </>
+              )}
             </button>
             <Link
               to="/app/notifications"
@@ -314,7 +309,7 @@ export const DashboardLayout = () => {
           </div>
         </header>
 
-        <main id="workspace-main" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main id="workspace-main" className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-[1440px] mx-auto">
           <Outlet />
         </main>
       </div>

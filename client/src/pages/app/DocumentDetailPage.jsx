@@ -188,13 +188,36 @@ export const DocumentDetailPage = () => {
   const translationSlot =
     targetLang === 'marathi' ? 'marathi' : targetLang === 'hindi' ? 'hindi' : 'simpleEnglish';
   const currentTranslation = doc.translations?.[translationSlot];
+  const hasSelectedTranslation = Boolean(currentTranslation?.summary);
+
+  // Use the selected language's translated text for both display and Read Aloud
+  const bannerSummaryText =
+    targetLang === 'english'
+      ? currentTranslation?.summary || doc.summary?.simple || doc.summary?.short
+      : currentTranslation?.summary || '';
+  const bannerSpeakLanguage =
+    targetLang === 'english' || currentTranslation?.summary ? targetLang : 'english';
+
+  const handleSelectLanguage = (nextLang) => {
+    speech.stopSpeaking();
+    setTargetLang(nextLang);
+  };
 
   const tabs = [
-    { key: 'extract', label: 'Extracted & Verify', icon: CheckCircle2 },
-    { key: 'summary', label: 'Simplify & Translate', icon: Languages },
-    { key: 'actions', label: 'Action Checklist', icon: ListChecks },
-    { key: 'preview', label: 'Original File & Text', icon: FileText },
+    { key: 'extract', label: 'Summary & Details', icon: CheckCircle2 },
+    { key: 'summary', label: 'Translate & Listen', icon: Languages },
+    { key: 'actions', label: 'To-Do Checklist', icon: ListChecks },
+    { key: 'preview', label: 'Original File', icon: FileText },
   ];
+
+  const readableMethod =
+    doc.extractionMethod === 'gemini-vision'
+      ? 'Visual reading'
+      : doc.extractionMethod === 'ocr'
+        ? 'Photo reading'
+        : doc.extractionMethod === 'pdf-parse'
+          ? 'PDF reading'
+          : 'Uploaded';
 
   return (
     <div className="space-y-6">
@@ -218,7 +241,7 @@ export const DocumentDetailPage = () => {
             </Badge>
             <span>{formatFileSize(doc.fileSize)}</span>
             <span>• {doc.pageCount} page{doc.pageCount === 1 ? '' : 's'}</span>
-            <span>• Method: {doc.extractionMethod}</span>
+            <span>• {readableMethod}</span>
             <span>• Uploaded {formatDate(doc.createdAt)}</span>
           </div>
         </div>
@@ -226,7 +249,7 @@ export const DocumentDetailPage = () => {
         <div className="flex flex-wrap gap-2 shrink-0">
           <Button variant="secondary" size="sm" onClick={handleReanalyze} loading={reanalyzing}>
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Re-run AI Analysis
+            Refresh Summary
           </Button>
           <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
             <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -285,16 +308,77 @@ export const DocumentDetailPage = () => {
         ))}
       </div>
 
-      {/* TAB 1: Extracted Info & Human Verification */}
+      {/* Instant Document Summary Banner (switches display & read-aloud with chosen language) */}
+      {(doc.summary?.short || doc.summary?.simple || currentTranslation?.summary) && (
+        <div className="rounded-2xl bg-teal-50 border border-teal-200 border-l-4 border-l-teal-700 p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-teal-800">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              What this document is about
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-lg border border-teal-200 bg-white overflow-hidden text-xs font-medium">
+                {LANGUAGES.map((l) => (
+                  <button
+                    key={l.value}
+                    type="button"
+                    onClick={() => handleSelectLanguage(l.value)}
+                    className={`px-2.5 py-1 transition-colors cursor-pointer ${
+                      targetLang === l.value
+                        ? 'bg-teal-700 text-white'
+                        : 'text-slate-700 hover:bg-teal-50'
+                    }`}
+                  >
+                    {l.nativeLabel}
+                  </button>
+                ))}
+              </div>
+              {bannerSummaryText && (
+                <ReadAloudButton
+                  text={bannerSummaryText}
+                  language={bannerSpeakLanguage}
+                  speech={speech}
+                  label="Listen"
+                />
+              )}
+            </div>
+          </div>
+
+          {bannerSummaryText ? (
+            <p className="text-sm sm:text-base text-slate-800 leading-relaxed">
+              {bannerSummaryText}
+            </p>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-slate-700">
+                No {targetLang === 'marathi' ? 'Marathi (मराठी)' : 'Hindi (हिन्दी)'} summary yet. Generate it once to read and listen in{' '}
+                {targetLang === 'marathi' ? 'Marathi' : 'Hindi'}.
+              </p>
+              <Button size="sm" onClick={handleTranslate} loading={translating}>
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Translate to {targetLang === 'marathi' ? 'Marathi' : 'Hindi'}
+              </Button>
+            </div>
+          )}
+
+          {speech.speechError && (
+            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              {speech.speechError}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* TAB 1: Summary, Key Details & Saved Dates */}
       {activeTab === 'extract' && (
         <div className="grid lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-6">
             <Card className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900">Extracted Fields</h2>
+                  <h2 className="text-base font-semibold text-slate-900">Key Details</h2>
                   <p className="text-xs text-slate-500">
-                    Review and correct any AI-extracted values before confirming.
+                    Important info found in this document — like name, issuer, or ID number. You can edit or add your own notes here.
                   </p>
                 </div>
                 <Button
@@ -308,13 +392,13 @@ export const DocumentDetailPage = () => {
                   }
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Add field
+                  Add detail
                 </Button>
               </div>
 
               {fields.length === 0 ? (
-                <p className="text-sm text-slate-500 py-4">
-                  No structured fields extracted yet. Run AI analysis or add fields manually.
+                <p className="text-sm text-slate-500 py-3">
+                  No key details saved yet. Click <strong>Refresh Summary</strong> above to read this document automatically, or add a detail manually.
                 </p>
               ) : (
                 <div className="space-y-2.5">
@@ -367,9 +451,9 @@ export const DocumentDetailPage = () => {
             <Card className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900">Important Dates &amp; Deadlines</h2>
+                  <h2 className="text-base font-semibold text-slate-900">Saved Dates &amp; Reminders</h2>
                   <p className="text-xs text-slate-500">
-                    Reminders are only created after you verify these dates.
+                    Keep track of issue dates, renewal dates, or deadlines. We only set reminders after you confirm them.
                   </p>
                 </div>
                 <Button
@@ -539,34 +623,55 @@ export const DocumentDetailPage = () => {
           <div className="grid md:grid-cols-2 gap-6">
             <Card className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-slate-900">Simple Summary</h2>
-                {doc.summary?.simple && (
+                <h2 className="text-base font-semibold text-slate-900">
+                  Summary {targetLang !== 'english' ? `(${targetLang === 'marathi' ? 'मराठी' : 'हिन्दी'})` : ''}
+                </h2>
+                {bannerSummaryText && (
                   <ReadAloudButton
-                    text={doc.summary.simple}
-                    language="english"
+                    text={bannerSummaryText}
+                    language={bannerSpeakLanguage}
                     speech={speech}
                     label="Listen"
                   />
                 )}
               </div>
               <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                {doc.summary?.simple || 'No summary generated yet. Run AI Analysis to summarize.'}
+                {bannerSummaryText ||
+                  (targetLang === 'english'
+                    ? 'No summary generated yet. Click Refresh Summary above.'
+                    : `Click "Generate Explanation" below to view and listen in ${
+                        targetLang === 'marathi' ? 'Marathi' : 'Hindi'
+                      }.`)}
               </p>
             </Card>
             <Card className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-slate-900">Detailed Breakdown</h2>
-                {doc.summary?.detailed && (
+                <h2 className="text-base font-semibold text-slate-900">
+                  Detailed Explanation {targetLang !== 'english' ? `(${targetLang === 'marathi' ? 'मराठी' : 'हिन्दी'})` : ''}
+                </h2>
+                {(targetLang === 'english'
+                  ? doc.summary?.detailed || currentTranslation?.explanation
+                  : currentTranslation?.explanation) && (
                   <ReadAloudButton
-                    text={doc.summary.detailed}
-                    language="english"
+                    text={
+                      targetLang === 'english'
+                        ? doc.summary?.detailed || currentTranslation?.explanation
+                        : currentTranslation?.explanation
+                    }
+                    language={targetLang}
                     speech={speech}
                     label="Listen"
                   />
                 )}
               </div>
               <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                {doc.summary?.detailed || doc.summary?.short || 'No detailed breakdown yet.'}
+                {targetLang === 'english'
+                  ? doc.summary?.detailed || doc.summary?.short || 'No detailed explanation yet.'
+                  : hasSelectedTranslation
+                    ? currentTranslation?.explanation || currentTranslation?.summary
+                    : `Click "Generate Explanation" below to view and listen in ${
+                        targetLang === 'marathi' ? 'Marathi' : 'Hindi'
+                      }.`}
               </p>
             </Card>
           </div>
@@ -579,7 +684,7 @@ export const DocumentDetailPage = () => {
                   id="tr-lang"
                   label="Translate &amp; explain in"
                   value={targetLang}
-                  onChange={(e) => setTargetLang(e.target.value)}
+                  onChange={(e) => handleSelectLanguage(e.target.value)}
                 >
                   {LANGUAGES.map((l) => (
                     <option key={l.value} value={l.value}>

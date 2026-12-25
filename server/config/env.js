@@ -33,7 +33,7 @@ const env = {
   geminiEmbeddingModel: process.env.GEMINI_EMBEDDING_MODEL || 'gemini-embedding-001',
 
   storageProvider: (process.env.STORAGE_PROVIDER || 'local').toLowerCase(),
-  maxFileSizeMb: parseIntSafe(process.env.MAX_FILE_SIZE_MB, 15),
+  maxFileSizeMb: parseIntSafe(process.env.MAX_FILE_SIZE_MB, 20),
   uploadsRoot: path.resolve(__dirname, '../uploads/private'),
 
   cloudinary: {

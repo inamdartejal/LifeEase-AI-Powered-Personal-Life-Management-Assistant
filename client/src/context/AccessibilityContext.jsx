@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext';
 const AccessibilityContext = createContext(null);
 
 const DEFAULT_PREFS = {
+  theme: 'light',
   fontSize: 'normal',
   highContrast: false,
   reducedMotion: false,
@@ -35,6 +36,7 @@ export const AccessibilityProvider = ({ children }) => {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.classList.toggle('le-dark', prefs.theme === 'dark');
     root.classList.remove('le-font-normal', 'le-font-large', 'le-font-xlarge');
     root.classList.add(`le-font-${prefs.fontSize || 'normal'}`);
     root.classList.toggle('le-high-contrast', Boolean(prefs.highContrast));
@@ -50,8 +52,12 @@ export const AccessibilityProvider = ({ children }) => {
     setPrefs((prev) => ({ ...prev, ...partial }));
   };
 
+  const toggleTheme = () => {
+    setPrefs((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }));
+  };
+
   return (
-    <AccessibilityContext.Provider value={{ prefs, updatePrefs }}>
+    <AccessibilityContext.Provider value={{ prefs, updatePrefs, toggleTheme }}>
       {children}
     </AccessibilityContext.Provider>
   );

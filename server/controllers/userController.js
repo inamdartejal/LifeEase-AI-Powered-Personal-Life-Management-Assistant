@@ -43,6 +43,9 @@ const updateProfile = async (req, res, next) => {
 
     if (accessibility && typeof accessibility === 'object') {
       const nextAcc = { ...(req.user.accessibility?.toObject?.() || req.user.accessibility) };
+      if (['light', 'dark'].includes(accessibility.theme)) {
+        nextAcc.theme = accessibility.theme;
+      }
       if (['normal', 'large', 'xlarge'].includes(accessibility.fontSize)) {
         nextAcc.fontSize = accessibility.fontSize;
       }
@@ -67,6 +70,9 @@ const updateProfile = async (req, res, next) => {
       }
       if (typeof notificationPreferences.inAppEnabled === 'boolean') {
         nextNotif.inAppEnabled = notificationPreferences.inAppEnabled;
+      }
+      if (typeof notificationPreferences.uploadAlerts === 'boolean') {
+        nextNotif.uploadAlerts = notificationPreferences.uploadAlerts;
       }
       if (typeof notificationPreferences.expiryAlerts === 'boolean') {
         nextNotif.expiryAlerts = notificationPreferences.expiryAlerts;

@@ -62,7 +62,7 @@ const saveFile = async ({ tempPath, userId, originalFilename, mimeType }) => {
 
   // Private local disk storage fallback
   const ext = path.extname(originalFilename || '').toLowerCase();
-  const safeExt = ['.pdf', '.jpg', '.jpeg', '.png'].includes(ext) ? ext : '';
+  const safeExt = ['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif'].includes(ext) ? ext : '';
   const userDir = getUserLocalDir(userId);
   const filename = `${Date.now()}-${crypto.randomBytes(12).toString('hex')}${safeExt}`;
   const relativeKey = path.join(String(userId).replace(/[^a-zA-Z0-9_-]/g, ''), filename);

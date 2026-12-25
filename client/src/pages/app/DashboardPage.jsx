@@ -159,7 +159,7 @@ export const DashboardPage = () => {
             <span className="text-amber-800">
               Add <code className="px-1.5 py-0.5 bg-amber-100 rounded text-[11px]">GEMINI_API_KEY</code> in{' '}
               <code className="px-1.5 py-0.5 bg-amber-100 rounded text-[11px]">server/.env</code> to enable
-              classification, summaries, Marathi/Hindi translation, and RAG answers. Uploads, PDF/OCR extraction, checklists, reminders, and notifications are active.
+              classification, summaries, Marathi/Hindi translation, and document answers. Uploads, checklists, reminders, and notifications are active.
             </span>
           </p>
         </div>

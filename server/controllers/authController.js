@@ -1,7 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-const Notification = require('../models/Notification');
 const { signToken } = require('../middleware/auth');
 const { sendPasswordResetEmail } = require('../services/emailService');
 const env = require('../config/env');
@@ -45,15 +44,6 @@ const register = async (req, res, next) => {
       passwordHash,
       preferredLanguage: lang,
       explanationStyle: style,
-    });
-
-    await Notification.create({
-      userId: user._id,
-      title: 'Welcome to LifeEase',
-      message:
-        'Upload your first PDF, JPG, or PNG document to get simple explanations, translations, deadlines, and action checklists.',
-      type: 'system',
-      severity: 'success',
     });
 
     const token = signToken(user._id);

@@ -4,7 +4,10 @@ const Activity = require('../models/Activity');
 const env = require('../config/env');
 const { readFileBuffer } = require('./storageService');
 const { extractDocumentText } = require('./extractionService');
-const { analyzeDocumentWithGemini } = require('./geminiService');
+const {
+  analyzeDocumentWithGemini,
+  analyzeDocumentFileWithGemini,
+} = require('./geminiService');
 const { indexDocumentChunks } = require('./ragService');
 const { parseDateSafe } = require('../utils/dates');
 
@@ -132,124 +135,158 @@ const normalizeAiResult = (aiData, currentCategory, categorySource) => {
   };
 };
 
+const stripScannerWatermarks = (text = '') =>
+  String(text || '')
+    .replace(/\[Page \d+\]/gi, '')
+    .replace(/scanned\s+(?:with|by)\s+(?:camscanner|tapscanner|adobe scan|microsoft lens|google drive|genius scan|vflat|ok\s*en)/gi, '')
+    .replace(/created\s+with\s+[^\n]{0,40}/gi, '')
+    .replace(/[^a-zA-Z0-9\u0900-\u097F]+/g, ' ')
+    .trim();
+
 /**
  * Full document processing pipeline:
- * Read Private Storage -> Extract Text (PDF / OCR) -> Gemini Analysis -> RAG Index -> Activity & Notification
+ * Read Private Storage -> Route images & mobile scans straight to visual reading,
+ * digital PDFs through text parsing (with automatic visual fallback) -> Search Index -> Upload Alert
  */
-const processDocumentPipeline = async ({ documentId, user }) => {
+const processDocumentPipeline = async ({ documentId, user, isReanalysis = false }) => {
   const doc = await Document.findOne({ _id: documentId, userId: user._id });
   if (!doc) return null;
 
   try {
     doc.processingStatus = 'processing';
-    doc.processingStage = 'Extracting text from document';
+    doc.processingStage = 'Reading your document';
     doc.processingError = '';
     await doc.save();
 
     const buffer = await readFileBuffer(doc.storage);
-    const extraction = await extractDocumentText({
-      buffer,
-      mimeType: doc.mimeType,
-    });
+    const mime = String(doc.mimeType || '').toLowerCase();
+    const isImage = mime.startsWith('image/');
+    let extraction = {
+      pageCount: 1,
+      pages: [],
+      fullText: '',
+      rawCharCount: 0,
+      extractionMethod: 'none',
+      warning: '',
+    };
+
+    // For images when Gemini is configured, skip slow/noisy Tesseract OCR and read
+    // directly with Gemini Vision so rotated, shadowed, or multilingual phone scans work accurately!
+    if (!isImage || !env.isGeminiConfigured) {
+      try {
+        extraction = await extractDocumentText({
+          buffer,
+          mimeType: doc.mimeType,
+        });
+      } catch (extractErr) {
+        console.warn('[Pipeline] Text extraction error (falling back to visual reading):', extractErr.message);
+      }
+    }
 
     doc.extractionMethod = extraction.extractionMethod;
-    doc.pageCount = extraction.pageCount;
-    doc.pages = extraction.pages;
-    doc.extractedText = extraction.fullText;
+    doc.pageCount = extraction.pageCount || 1;
+    doc.pages = extraction.pages || [];
+    doc.extractedText = extraction.fullText || '';
 
-    const uncertaintyNotes = [];
-    if (extraction.warning) uncertaintyNotes.push(extraction.warning);
+    const cleanMeaningfulText = stripScannerWatermarks(extraction.fullText);
+    const charsPerPage = cleanMeaningfulText.length / Math.max(doc.pageCount, 1);
+    const hasUsableDigitalPdfText =
+      !isImage && cleanMeaningfulText.length >= 60 && charsPerPage >= 45;
 
-    if (!extraction.fullText || extraction.fullText.trim().length < 15) {
-      doc.uncertaintyNotes = uncertaintyNotes.length
-        ? uncertaintyNotes
-        : ['Little or no text could be extracted. You can still preview this file and add details manually.'];
-      doc.processingStatus = 'needs_review';
-      doc.processingStage = 'Text extraction limited — review required';
-      doc.verificationStatus = 'needs_attention';
-      await doc.save();
-
+    // Notify only on initial upload (not when user clicks Refresh Summary)
+    if (
+      !isReanalysis &&
+      user.notificationPreferences?.inAppEnabled !== false &&
+      user.notificationPreferences?.uploadAlerts !== false
+    ) {
       await Notification.create({
         userId: user._id,
-        title: `Manual review needed: ${doc.name}`,
-        message: doc.uncertaintyNotes[0],
+        title: `Document uploaded: ${doc.name}`,
+        message: `"${doc.name}" has been added to your vault.`,
         type: 'document',
-        severity: 'warning',
+        severity: 'success',
         relatedDocumentId: doc._id,
       });
-
-      return doc;
     }
 
     if (env.isGeminiConfigured) {
-      doc.processingStage = 'Analyzing with Google Gemini AI';
+      doc.processingStage = 'Reading and understanding your document';
       await doc.save();
 
       try {
-        const aiRaw = await analyzeDocumentWithGemini({
-          fullText: extraction.fullText,
-          documentName: doc.name,
-          preferredLanguage: user.preferredLanguage,
-          explanationStyle: user.explanationStyle,
-        });
+        let aiRaw = null;
+        if (hasUsableDigitalPdfText) {
+          aiRaw = await analyzeDocumentWithGemini({
+            fullText: extraction.fullText,
+            documentName: doc.name,
+            preferredLanguage: user.preferredLanguage,
+            explanationStyle: user.explanationStyle,
+          });
+        } else {
+          // Mobile camera photo, HEIC/WebP scan, CamScanner/Adobe Scan PDF, or low-text PDF:
+          // read the file directly using Gemini Vision!
+          aiRaw = await analyzeDocumentFileWithGemini({
+            buffer,
+            mimeType: doc.mimeType,
+            documentName: doc.name,
+            preferredLanguage: user.preferredLanguage,
+            explanationStyle: user.explanationStyle,
+          });
+
+          const transcribed = String(aiRaw?.transcribedText || '').trim();
+          if (transcribed) {
+            doc.extractedText = `[Page 1]\n${transcribed}`;
+            doc.pages = [{ pageNumber: 1, text: transcribed }];
+          }
+          doc.extractionMethod = 'gemini-vision';
+        }
 
         const normalized = normalizeAiResult(aiRaw, doc.category, doc.categorySource);
         Object.assign(doc, normalized);
-        if (extraction.warning) {
-          doc.uncertaintyNotes = [extraction.warning, ...(doc.uncertaintyNotes || [])];
+        if (doc.summary?.short || doc.summary?.simple) {
+          doc.uncertaintyNotes = (doc.uncertaintyNotes || []).filter(
+            (n) => !/little selectable text|scanned or image-based|watermark/i.test(n)
+          );
         }
         doc.aiAnalyzedAt = new Date();
-        doc.processingStatus = 'needs_review'; // Require user verification before reminders
+        doc.processingStatus = 'needs_review';
         doc.verificationStatus = 'pending';
-        doc.processingStage = 'AI analysis complete — please verify extracted details';
+        doc.processingStage = 'Summary ready — please review details';
       } catch (aiErr) {
         console.error('[Pipeline] Gemini analysis error:', aiErr.message);
-        doc.processingError = `AI analysis could not finish: ${aiErr.message}`;
+        doc.processingError = `We could not finish summarizing right now: ${aiErr.message}`;
         doc.uncertaintyNotes = [
-          ...uncertaintyNotes,
-          'Text was extracted and saved, but AI analysis failed. You can retry AI analysis anytime.',
+          'You can tap "Refresh Summary" anytime to try again.',
         ];
         doc.processingStatus = 'needs_review';
-        doc.processingStage = 'Text extracted — AI analysis pending retry';
+        doc.processingStage = 'Ready — tap Refresh Summary to retry';
       }
     } else {
       doc.uncertaintyNotes = [
-        ...uncertaintyNotes,
-        'GEMINI_API_KEY is not configured on the server. Text was extracted and indexed for search; add your Gemini API key to enable AI classification, summaries, and translation.',
+        'AI summary service is not configured yet on the server.',
       ];
       doc.processingStatus = 'needs_review';
-      doc.processingStage = 'Text extracted — configure Gemini API key for AI analysis';
+      doc.processingStage = 'Uploaded — summary unavailable until configured';
     }
 
-    doc.processingStage = 'Indexing document for AI Assistant search';
+    doc.processingStage = 'Saving searchable details';
     await doc.save();
 
     const ragStatus = await indexDocumentChunks(doc);
     doc.ragIndexed = ragStatus.ragIndexed;
     doc.ragChunkCount = ragStatus.ragChunkCount;
     doc.ragEmbeddingMode = ragStatus.ragEmbeddingMode;
-    doc.processingStage = env.isGeminiConfigured && doc.aiAnalyzedAt
-      ? 'Ready for verification'
-      : 'Text extracted (configure Gemini for full AI analysis)';
+    doc.processingStage = doc.aiAnalyzedAt
+      ? 'Ready to review'
+      : 'Saved to your vault';
     await doc.save();
 
     await Activity.create({
       userId: user._id,
       type: 'document_analyzed',
       description: doc.aiAnalyzedAt
-        ? `Analyzed "${doc.name}" (${doc.category}, ${doc.extractedFields.length} fields, ${doc.importantDates.length} dates).`
-        : `Extracted text from "${doc.name}" (${doc.extractionMethod}, ${doc.pageCount} page${doc.pageCount === 1 ? '' : 's'}).`,
-      relatedDocumentId: doc._id,
-    });
-
-    await Notification.create({
-      userId: user._id,
-      title: doc.aiAnalyzedAt ? `Analysis ready: ${doc.name}` : `Uploaded: ${doc.name}`,
-      message: doc.aiAnalyzedAt
-        ? 'Please verify the extracted details and dates before creating automatic reminders.'
-        : 'Text extracted successfully. Configure GEMINI_API_KEY for AI summaries, classification, and translation.',
-      type: 'document',
-      severity: doc.aiAnalyzedAt ? 'success' : 'info',
+        ? `Generated summary for "${doc.name}" (${doc.category}).`
+        : `Uploaded "${doc.name}".`,
       relatedDocumentId: doc._id,
     });
 
@@ -257,18 +294,9 @@ const processDocumentPipeline = async ({ documentId, user }) => {
   } catch (error) {
     console.error('[Pipeline] Fatal processing error:', error);
     doc.processingStatus = 'failed';
-    doc.processingStage = 'Processing failed';
+    doc.processingStage = 'Could not finish reading this file';
     doc.processingError = error.message;
     await doc.save();
-
-    await Notification.create({
-      userId: user._id,
-      title: `Processing failed: ${doc.name}`,
-      message: error.message || 'An error occurred while processing this document.',
-      type: 'document',
-      severity: 'urgent',
-      relatedDocumentId: doc._id,
-    }).catch(() => {});
 
     return doc;
   }

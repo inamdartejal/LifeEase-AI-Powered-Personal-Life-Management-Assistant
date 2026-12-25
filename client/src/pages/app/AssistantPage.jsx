@@ -111,13 +111,13 @@ export const AssistantPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-slate-200/90">
         <div className="space-y-1">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
-            Grounded Q&amp;A
+            Document Helper
           </p>
           <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight">
-            AI Document Assistant
+            Ask About Your Documents
           </h1>
           <p className="text-sm text-slate-600">
-            Ask questions strictly grounded in your uploaded documents with page citations.
+            Ask any question in everyday language and get answers straight from your saved papers.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -215,10 +215,10 @@ export const AssistantPage = () => {
             />
             <div className="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-amber-200">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Private RAG Session</span>
+              <span>Private Document Chat</span>
             </div>
             <span className="relative text-[11px] text-teal-100/80">
-              {selectedDocIds.length === 0 ? 'All documents in scope' : `${selectedDocIds.length} scoped`}
+              {selectedDocIds.length === 0 ? 'All documents selected' : `${selectedDocIds.length} selected`}
             </span>
           </div>
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -237,8 +237,8 @@ export const AssistantPage = () => {
                     Ask anything about your uploaded documents
                   </h2>
                   <p className="text-sm text-slate-600 mt-1 max-w-md mx-auto">
-                    LifeEase searches your private documents using RAG and cites exact file names
-                    and page numbers.
+                    LifeEase reads through your saved papers and answers with the exact document
+                    name and page number.
                   </p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 max-w-2xl mx-auto">
@@ -281,12 +281,7 @@ export const AssistantPage = () => {
                             <Badge tone="warning">Not found in your documents</Badge>
                           )}
                           {msg.hasGeneralGuidance && (
-                            <Badge tone="indigo">Includes general guidance</Badge>
-                          )}
-                          {msg.retrievalMode && msg.retrievalMode !== 'none' && (
-                            <span className="text-[11px] text-slate-500">
-                              Retrieval: {msg.retrievalMode.replace('_', ' ')}
-                            </span>
+                            <Badge tone="indigo">Includes helpful tip</Badge>
                           )}
                           <ReadAloudButton
                             text={msg.content}
@@ -296,26 +291,37 @@ export const AssistantPage = () => {
                           />
                         </div>
 
-                        {msg.sources?.length > 0 && (
-                          <div className="pt-2.5 border-t border-dashed border-slate-300/80 space-y-1.5">
-                            <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-500">
-                              Sources &amp; Footnotes
-                            </p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {msg.sources.map((src, i) => (
-                                <Link
-                                  key={`${src.documentId}-${i}`}
-                                  to={`/app/documents/${src.documentId}`}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#fffefc] border border-slate-200 text-xs text-teal-800 hover:border-teal-400 transition-colors"
-                                >
-                                  <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                  <span className="truncate max-w-[180px]">{src.documentName}</span>
-                                  <span className="text-slate-500 tabular-nums">p.{src.pageNumber || 1}</span>
-                                </Link>
-                              ))}
+                        {msg.sources?.length > 0 && (() => {
+                          const uniqueSources = [];
+                          const seen = new Set();
+                          for (const src of msg.sources) {
+                            const key = `${src.documentId}-${src.pageNumber || 1}`;
+                            if (!seen.has(key)) {
+                              seen.add(key);
+                              uniqueSources.push(src);
+                            }
+                          }
+                          return (
+                            <div className="pt-2.5 border-t border-dashed border-slate-300/80 space-y-1.5">
+                              <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+                                Found In
+                              </p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {uniqueSources.map((src) => (
+                                  <Link
+                                    key={`${src.documentId}-${src.pageNumber || 1}`}
+                                    to={`/app/documents/${src.documentId}`}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#fffefc] border border-slate-200 text-xs text-teal-800 hover:border-teal-400 transition-colors"
+                                  >
+                                    <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                    <span className="truncate max-w-[180px]">{src.documentName}</span>
+                                    <span className="text-slate-500 tabular-nums">p.{src.pageNumber || 1}</span>
+                                  </Link>
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        )}
+                          );
+                        })()}
                       </div>
                     </div>
                   )}
