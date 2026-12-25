@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: lifeease-api
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: STORAGE_PROVIDER
+        value: cloudinary
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: lifeease-private
+      - key: MAX_FILE_SIZE_MB
+        value: "20"
+      - key: ENABLE_ATLAS_VECTOR_SEARCH
+        value: "false"
+      - key: ENABLE_SCHEDULER
+        value: "true"
+      - key: REMINDER_CRON_SCHEDULE
+        value: "0 * * * *"
+      - key: CLIENT_URL
+        sync: false
